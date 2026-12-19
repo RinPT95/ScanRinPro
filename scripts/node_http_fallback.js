@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * ScanRinPro v2.0.0 — Zero-Dependency Node.js HTTP Fallback Server
+ * ScanRinPro v3.0.0 — Zero-Dependency Node.js HTTP Fallback Server
  * Automatically used by CHAY_SCANRINPRO_HTTP.bat if Python is not installed on Windows.
  */
 'use strict';
@@ -15,7 +15,7 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 const VERSION = fs.existsSync(path.join(ROOT_DIR, 'VERSION'))
     ? fs.readFileSync(path.join(ROOT_DIR, 'VERSION'), 'utf8').trim()
-    : '2.0.0';
+    : '3.0.0';
 
 const MIME = {
     '.html': 'text/html; charset=utf-8',

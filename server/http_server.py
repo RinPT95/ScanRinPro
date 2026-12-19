@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-ScanRinPro v2.0.0 — Multi-Device HTTP Server (PC + Android + iOS)
+ScanRinPro v3.0.0 — Multi-Device HTTP Server (PC Hub + Android + iOS)
 [LOCKED & VERIFIED] Tier 4 HTTP Delivery Module
 Zero external dependencies (Python 3 standard library only).
 """
@@ -25,9 +25,9 @@ VERSION_FILE = os.path.join(ROOT_DIR, "VERSION")
 def read_version() -> str:
     try:
         with open(VERSION_FILE, "r", encoding="utf-8") as f:
-            return f.read().strip() or "2.0.0"
+            return f.read().strip() or "3.0.0"
     except OSError:
-        return "2.0.0"
+        return "3.0.0"
 
 
 def discover_lan_ipv4() -> list[str]:
@@ -54,7 +54,7 @@ def discover_lan_ipv4() -> list[str]:
 
 
 class ScanRinProHttpHandler(SimpleHTTPRequestHandler):
-    server_version = "ScanRinProHTTP/2.0"
+    server_version = "ScanRinProHTTP/3.0"
 
     extensions_map = {
         **SimpleHTTPRequestHandler.extensions_map,
