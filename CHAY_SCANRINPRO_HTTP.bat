@@ -1,13 +1,13 @@
 @echo off
 chcp 65001 >nul
 setlocal EnableExtensions
-title ScanRinPro v2.0 - May Chu HTTP Da Thiet Bi (PC ^& Smartphone)
+title ScanRinPro v3.0 - May Chu HTTP Da Thiet Bi (PC ^& Smartphone)
 
 set "APP_DIR=%~dp0"
 set "PORT=8080"
 
 echo ====================================================================
-echo   SCANRINPRO v2.0 - QUET TAI LIEU A4 AI ^& GHEP HO SO PDF (HTTP)
+echo   SCANRINPRO v3.0 - QUET TAI LIEU A4 AI ^& GHEP HO SO PDF (HTTP)
 echo ====================================================================
 echo.
 
