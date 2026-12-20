@@ -1,5 +1,10 @@
 # Lịch sử cập nhật phần mềm — ScannerRin
 
+## Phiên bản 5.1.0 (2026-12-20)
+- Bổ sung thanh thao tác nhanh (Lưu PDF • Chia sẻ • In 1:1 • Lưu Ảnh • Lưu Kho) hiển thị tức thì ngay sau khi quét xong Tài liệu A4, CCCD, Hộ chiếu, +10 trang và OCR.
+- Khắc phục triệt để lỗi méo tỷ lệ khi quét CCCD/Hộ chiếu: chuẩn hóa hình học khung thẻ thực 85.6 × 53.98 mm (0% biến dạng khi xem trong ứng dụng, lưu PDF/ảnh, chia sẻ và in 1:1), tài liệu quét mặc định chuẩn A4 rõ nét không chói sáng.
+- Tự động nhận diện kích thước từng dòng điện thoại (iOS & Android) và khóa cứng khung giao diện chống tràn ngang hoặc xê dịch màn hình.
+
 ## Phiên bản 5.0.0 (2026-12-20)
 - Đổi mới toàn diện thương hiệu thành ScannerRin kèm bộ Logo thấu kính Liquid Glass độc quyền và giao diện Prismatic Liquid Glass (Tối & Sáng) chuẩn RinPDF.
 - Ra mắt kiến trúc Các tài liệu, Trung tâm Hành động 3 phân mục (Quét • Biên tập • Chia sẻ) mở khóa 100% tính năng và Camera AI đa chế độ (Hộ chiếu, Tài liệu, Thẻ căn cước Một mặt / Cả hai mặt, +10 trang, Trích xuất chữ).

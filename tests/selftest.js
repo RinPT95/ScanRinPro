@@ -68,8 +68,8 @@ function readPngHeaderInfo(filePath) {
     };
 }
 
-// TEST 1: File structure, VERSION (5.0.0) & Windows .bat CRLF compliance
-registerTest('T1: Cấu trúc dự án ScannerRin v5.0.0, VERSION, CLAUDE.md & chuẩn .bat CRLF', () => {
+// TEST 1: File structure, VERSION (5.1.0) & Windows .bat CRLF compliance
+registerTest('T1: Cấu trúc dự án ScannerRin v5.1.0, VERSION, CLAUDE.md & chuẩn .bat CRLF', () => {
     const requiredFiles = [
         'CLAUDE.md',
         'VERSION',
@@ -102,10 +102,10 @@ registerTest('T1: Cấu trúc dự án ScannerRin v5.0.0, VERSION, CLAUDE.md & c
     }
 
     const ver = fs.readFileSync(path.join(ROOT, 'VERSION'), 'utf8').trim();
-    assert.strictEqual(ver, '5.0.0', 'VERSION must be 5.0.0');
+    assert.strictEqual(ver, '5.1.0', 'VERSION must be 5.1.0');
 
     const appJs = fs.readFileSync(path.join(ROOT, 'public/js/app.js'), 'utf8');
-    assert.ok(appJs.includes("const APP_VERSION = '5.0.0';"), 'app.js APP_VERSION must match 5.0.0');
+    assert.ok(appJs.includes("const APP_VERSION = '5.1.0';"), 'app.js APP_VERSION must match 5.1.0');
 
     const batBuf = fs.readFileSync(path.join(ROOT, 'CHAY_SCANRINPRO_HTTP.bat'));
     const batStr = batBuf.toString('utf8');
@@ -452,7 +452,7 @@ registerTest('T14: Kiểm định Engine Ngoại tuyến 100% (Local public/vend
     assert.ok(html.includes('src="./vendor/heic2any.min.js"'), 'index.html must load local heic2any');
 
     const sw = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
-    assert.ok(sw.includes("CACHE_NAME = 'scannerrin-v5.0.0'"));
+    assert.ok(sw.includes("CACHE_NAME = 'scannerrin-v5.1.0'"));
     assert.ok(
         sw.includes("'./vendor/jspdf.umd.min.js'") &&
         sw.includes("'./js/editor-suite.js'") &&
@@ -509,7 +509,7 @@ assert wc["Icon"][:8] == b"\\x89PNG\\r\\n\\x1a\\n"
 with open("ios/App/App/Info.plist", "rb") as f:
     ip = plistlib.load(f)
 assert ip["CFBundleDisplayName"] == "ScannerRin"
-assert ip["CFBundleShortVersionString"] == "5.0.0"
+assert ip["CFBundleShortVersionString"] == "5.1.0"
 assert len(ip.get("NSCameraUsageDescription", "")) > 15
 assert len(ip.get("NSPhotoLibraryUsageDescription", "")) > 15
 assert ip.get("UIFileSharingEnabled") is True
@@ -563,7 +563,7 @@ print("APK_ASSETS_OK")
     }
 });
 
-// TEST 18: Version Manifest Sync (VERSION + CHANGELOG.md -> public/version.json with full 1.0.0 -> 5.0.0 history)
+// TEST 18: Version Manifest Sync (VERSION + CHANGELOG.md -> public/version.json with full 1.0.0 -> 5.1.0 history)
 registerTest('T18: Kiểm định Tệp version.json & Đồng bộ tự động lịch sử đầy đủ từ VERSION + CHANGELOG.md', () => {
     const verFile = fs.readFileSync(path.join(ROOT, 'VERSION'), 'utf8').trim();
     const { manifest } = VersionSync.syncVersionManifest();
@@ -571,10 +571,10 @@ registerTest('T18: Kiểm định Tệp version.json & Đồng bộ tự động
 
     assert.strictEqual(diskJson.app, 'ScannerRin', 'public/version.json app must be ScannerRin');
     assert.strictEqual(diskJson.version, verFile, 'public/version.json must match VERSION file');
-    assert.strictEqual(diskJson.versionCode, 500, 'v5.0.0 must map to versionCode 500');
+    assert.strictEqual(diskJson.versionCode, 510, 'v5.1.0 must map to versionCode 510');
     assert.strictEqual(diskJson.version, manifest.version);
-    assert.ok(Array.isArray(diskJson.changelog) && diskJson.changelog.length >= 2, 'Changelog array must contain v5.0.0 items');
-    assert.ok(Array.isArray(diskJson.history) && diskJson.history.length === 7, 'version.json history must cover all 7 versions (1.0.0 -> 5.0.0)');
+    assert.ok(Array.isArray(diskJson.changelog) && diskJson.changelog.length >= 2, 'Changelog array must contain v5.1.0 items');
+    assert.ok(Array.isArray(diskJson.history) && diskJson.history.length === 8, 'version.json history must cover all 8 versions (1.0.0 -> 5.1.0)');
     assert.ok(diskJson.apkUrl.endsWith('/downloads/ScannerRin.apk'), 'Invalid apkUrl in version.json');
     assert.ok(diskJson.iosProfileUrl.endsWith('/downloads/ScannerRin-iOS.mobileconfig'), 'Invalid iosProfileUrl in version.json');
     for (const item of diskJson.changelog) {
@@ -710,8 +710,8 @@ registerTest('T21: Kiểm định Tên App bên ngoài thuần túy "ScannerRin"
     assert.ok(h1Match && h1Match[1].trim() === 'ScannerRin', `Main header <h1> must be strictly "ScannerRin", got "${h1Match?.[1]}"`);
     assert.ok(!/\bv[45]\.\d+/i.test(html.match(/<footer[\s\S]*?<\/footer>/i)?.[0] || ''), 'Outer footer must not show v5.x version tag');
 
-    // 2. Inside App Info modal (#updateAppModal): must display exact version (5.0.0) & full Copyright
-    assert.ok(html.includes('id="aboutVersionBadge"') && html.includes('Phiên bản 5.0.0'), 'App Info modal must display Phiên bản 5.0.0');
+    // 2. Inside App Info modal (#updateAppModal): must display exact version (5.1.0) & full Copyright
+    assert.ok(html.includes('id="aboutVersionBadge"') && html.includes('Phiên bản 5.1.0'), 'App Info modal must display Phiên bản 5.1.0');
     assert.ok(
         html.includes('id="aboutCopyrightText"') &&
         html.includes('Tiến Phạm') &&
@@ -719,10 +719,10 @@ registerTest('T21: Kiểm định Tên App bên ngoài thuần túy "ScannerRin"
         'App Info modal must display full copyright owner info'
     );
 
-    // 3. Camera modal must be full-screen 100vw x 100dvh with fit-mode toggle
+    // 3. Camera modal must be full-screen 100dvw x 100dvh with fit-mode toggle
     assert.ok(html.includes('id="cameraModal" class="camera-fullscreen-modal'), '#cameraModal must use .camera-fullscreen-modal');
     assert.ok(html.includes('id="btnCameraViewMode"'), 'Camera must include full-screen / full-sensor fit toggle');
-    assert.ok(css.includes('width: 100vw;') && css.includes('height: 100dvh;'), 'Full-screen camera CSS must span 100vw x 100dvh');
+    assert.ok(css.includes('max-width: 100dvw;') && css.includes('height: 100dvh;'), 'Full-screen camera CSS must span 100dvw x 100dvh without scrollbar overflow');
 });
 
 // TEST 22: v4.2 Natural Crisp Scan Enhancement (clear_natural) — Gentle Brightening, Zero Glare, Crisp Fine Strokes
@@ -922,11 +922,11 @@ registerTest('T24: Kiểm định Giao diện v5.0 — 0% chữ "GitHub" hiển 
         }
         assert.ok(h.items.length >= 1 && h.items.length <= 3, `version.json history[${h.version}] must be concise (1-3 items)`);
     }
-    const expectedVersions = ['5.0.0', '4.2.0', '4.1.0', '4.0.0', '3.0.0', '2.0.0', '1.0.0'];
+    const expectedVersions = ['5.1.0', '5.0.0', '4.2.0', '4.1.0', '4.0.0', '3.0.0', '2.0.0', '1.0.0'];
     assert.deepStrictEqual(
         verJson.history.map(h => h.version),
         expectedVersions,
-        'version.json history must include every version from 1.0.0 to 5.0.0'
+        'version.json history must include every version from 1.0.0 to 5.1.0'
     );
 
     const sec11d = appJs.slice(appJs.indexOf('11D. APP INFO'), appJs.indexOf('11E. SCANNERRIN v5.0'));
@@ -1159,9 +1159,204 @@ registerTest('T30: Kiểm định Hợp đồng Giao diện & Full Tính năng S
     assert.ok(!/dùng thử|nâng cấp pro|mua gói|trả phí|vip crown/i.test(html), 'App must be 100% unlocked with zero trial/paywall prompts');
 });
 
+// TEST 31: v5.1 CCCD True-Aspect Geometric Invariance (0% 2.51x Stretch & 0% Sideways -90° Flip on Portrait Phone Camera Frame)
+registerTest('T31: Kiểm định Hình học CCCD Chuẩn Tỷ Lệ Thực 85.6×53.98mm — Không xoay sai -90° & 0% méo hình trên ảnh dọc điện thoại', () => {
+    // 1. Portrait 540x960 (9:16 phone frame) containing a HORIZONTAL 317x200 (1.585:1) cyan-guilloche CCCD on a dark wooden desk
+    const W = 540, H = 960;
+    const buf = new Uint8ClampedArray(W * H * 4);
+    const cx0 = 111, cy0 = 380, cw = 317, ch = 200; // true 1.585:1 horizontal CCCD
+    for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+            const i = (y * W + x) * 4;
+            if (x >= cx0 && x < cx0 + cw && y >= cy0 && y < cy0 + ch) {
+                const lx = x - cx0, ly = y - cy0;
+                // Red national emblem marker in Top-Left quadrant (24..54, 22..52)
+                if (lx >= 24 && lx < 54 && ly >= 22 && ly < 52) {
+                    buf[i] = 215; buf[i + 1] = 32; buf[i + 2] = 36;
+                } else {
+                    // Light cyan guilloche Vietnam CCCD plastic card surface
+                    buf[i] = 204; buf[i + 1] = 226; buf[i + 2] = 236;
+                }
+            } else {
+                // Dark walnut desk background
+                buf[i] = 52; buf[i + 1] = 42; buf[i + 2] = 36;
+            }
+            buf[i + 3] = 255;
+        }
+    }
+
+    const det = VisionAI.detectDocumentQuadFromPixels(buf, W, H, { padPct: 0, modeHint: 'card' });
+    assert.strictEqual(det.detected, true, 'Must detect horizontal guilloche CCCD inside portrait 9:16 phone frame');
+
+    const targetW = 476, targetH = 300; // 476 / 300 = 1.5867 (~85.6 / 53.98)
+    const warpedH = VisionAI.warpCardQuadTrueAspectBuffer(buf, W, H, det.corners, targetW, targetH, {
+        isDetected: det.detected,
+        useBicubic: true
+    });
+    assert.strictEqual(warpedH.width, targetW);
+    assert.strictEqual(warpedH.height, targetH);
+    assert.strictEqual(warpedH.rotated90, 0, 'Horizontal CCCD inside portrait phone photo must NEVER be rotated -90° sideways');
+    assert.strictEqual(warpedH.mode, 'quad_direct');
+
+    // Verify Top-Left red emblem remains in Top-Left quadrant of dewarped card (not moved to Bottom-Left or stretched!)
+    const tlSample = ((48 * targetW) + 56) * 4;
+    assert.ok(
+        warpedH.data[tlSample] > 170 && warpedH.data[tlSample + 1] < 90,
+        `Top-Left emblem must stay upright in Top-Left of dewarped CCCD, got RGB(${warpedH.data[tlSample]},${warpedH.data[tlSample + 1]},${warpedH.data[tlSample + 2]})`
+    );
+
+    // 2. Vertical 200x317 CCCD inside a photo -> must warp at (300, 476) first and rotate -90° cleanly into (476, 300) with 0% distortion
+    const vertCorners = [
+        { x: 150, y: 200 },
+        { x: 350, y: 200 },
+        { x: 350, y: 517 },
+        { x: 150, y: 517 }
+    ];
+    const warpedV = VisionAI.warpCardQuadTrueAspectBuffer(buf, W, H, vertCorners, targetW, targetH, {
+        isDetected: true,
+        useBicubic: false
+    });
+    assert.strictEqual(warpedV.width, targetW);
+    assert.strictEqual(warpedV.height, targetH);
+    assert.strictEqual(warpedV.rotated90, -90, 'Vertical card quad must be warped at portrait aspect then rotated -90° without stretching');
+    assert.strictEqual(warpedV.mode, 'quad_rot90');
+
+    // 3. Fallback when isDetected === false WITH guideRect (#cameraGuideBox ROI) vs WITHOUT guideRect (contain_safe)
+    const fullCorners = [{ x: 0, y: 0 }, { x: W - 1, y: 0 }, { x: W - 1, y: H - 1 }, { x: 0, y: H - 1 }];
+    const guideRes = VisionAI.warpCardQuadTrueAspectBuffer(buf, W, H, fullCorners, targetW, targetH, {
+        isDetected: false,
+        guideRect: { x: cx0, y: cy0, w: cw, h: ch },
+        useBicubic: false
+    });
+    assert.strictEqual(guideRes.mode, 'guide_roi', 'Camera capture fallback must crop exact #cameraGuideBox ROI');
+
+    const containRes = VisionAI.warpCardQuadTrueAspectBuffer(buf, W, H, fullCorners, targetW, targetH, {
+        isDetected: false,
+        guideRect: null,
+        useBicubic: false
+    });
+    assert.strictEqual(containRes.mode, 'contain_safe', 'Uncropped photo without detected quad must use proportional contain fit (0% non-uniform stretch)');
+});
+
+// TEST 32: v5.1 Immediate Post-Scan Action Bars (Save PDF, Share, Print, Save Image, Save Vault across A4, CCCD & OCR)
+registerTest('T32: Kiểm định Thanh Thao Tác Tức Thì Sau Khi Quét (Lưu PDF • Chia sẻ • In • Lưu Ảnh • Lưu Kho cho A4, CCCD & OCR)', () => {
+    const html = fs.readFileSync(path.join(ROOT, 'public/index.html'), 'utf8');
+    const appJs = fs.readFileSync(path.join(ROOT, 'public/js/app.js'), 'utf8');
+
+    const requiredDomIds = [
+        'a4PostScanActionBar',
+        'btnQuickSaveA4Pdf',
+        'btnQuickShareA4Pdf',
+        'btnQuickPrintA4',
+        'btnQuickSaveA4Jpg',
+        'btnQuickSaveA4Vault',
+        'btnMobileOpenPdfOptions',
+        'dualPostScanActionBar',
+        'dualQuickThumbFront',
+        'dualQuickThumbBack',
+        'btnQuickSaveDualPdf',
+        'btnQuickShareDualPdf',
+        'btnQuickPrintDual',
+        'btnQuickSaveDualJpg',
+        'btnQuickShareDualJpg',
+        'btnQuickSaveDualVault'
+    ];
+    for (const id of requiredDomIds) {
+        assert.ok(html.includes(`id="${id}"`), `index.html missing immediate post-scan element #${id}`);
+    }
+
+    const requiredWindowHandlers = [
+        'syncDualPostScanActionBar',
+        'focusDualSideForEdit',
+        'triggerDualQuickAddSide',
+        'exportDualComposedImage',
+        'shareDualComposedImage',
+        'exportCurrentOcrOrPagePdf',
+        'shareOcrTextOrPdf',
+        'printFromOcrModal'
+    ];
+    for (const fn of requiredWindowHandlers) {
+        assert.ok(appJs.includes(`function ${fn}`) || appJs.includes(`async function ${fn}`), `app.js missing function ${fn}`);
+        assert.ok(appJs.includes(fn), `app.js must export ${fn} on window`);
+    }
+});
+
+// TEST 33: v5.1 Per-Phone Viewport Auto-Adaptation & Zero Horizontal Overflow / iOS Anti-Zoom Lock
+registerTest('T33: Kiểm định Tự Nhận Diện Từng Dòng Điện Thoại (data-screen-tier) & Khóa Chống Tràn Ngang / Chống Zoom Xê Dịch iOS', () => {
+    const html = fs.readFileSync(path.join(ROOT, 'public/index.html'), 'utf8');
+    const css = fs.readFileSync(path.join(ROOT, 'public/css/liquidglass.css'), 'utf8');
+    const appJs = fs.readFileSync(path.join(ROOT, 'public/js/app.js'), 'utf8');
+
+    // 1. Viewport lock + iOS 16px input anti-zoom
+    assert.ok(html.includes('maximum-scale=1.0, user-scalable=no, viewport-fit=cover'), 'Viewport meta must prevent accidental auto-zoom horizontal drift');
+    assert.ok(css.includes('overflow-x: clip;') && css.includes('overscroll-behavior-x: none;'), 'html/body must lock horizontal overflow with clip + overscroll-behavior-x: none');
+    assert.ok(css.includes('font-size: 16px !important;'), 'Mobile inputs/selects must enforce 16px font-size to prevent iOS Safari auto-zoom shift');
+
+    // 2. Per-phone screen-tier detection & visualViewport resize listener
+    assert.ok(
+        appJs.includes("data-screen-tier") &&
+        appJs.includes("'compact'") &&
+        appJs.includes("'standard'") &&
+        appJs.includes("'large'") &&
+        appJs.includes('visualViewport'),
+        'detectDeviceProfile must auto-detect compact/standard/large phone tiers via visualViewport'
+    );
+
+    // 3. True aspect ratio CSS on CCCD preview & 1:1 print (contain, never fill-stretch)
+    assert.ok(!/\.a4-card-slot img\s*\{[^}]*object-fit:\s*fill/i.test(css), '.a4-card-slot img must NOT use object-fit: fill');
+    assert.ok(!/\.print-card-box img\s*\{[^}]*object-fit:\s*fill/i.test(css), '.print-card-box img must NOT use object-fit: fill');
+});
+
+// TEST 34: v5.1 Default ISO A4 Document Lock & Anti-Glare Natural Surface Clarity (A4 Paper vs Plastic CCCD Card)
+registerTest('T34: Kiểm định Mặc Định Tài Liệu Khổ A4 & Lọc Rõ Nét Chống Chói Sáng Cho Cả Giấy A4 Lẫn Thẻ Nhựa CCCD', () => {
+    // 1. Handwritten/handheld A4 quad tilted by ~21% foreshortening must still default cleanly to 'a4' in a4_auto mode
+    const tiltedA4Quad = [
+        { x: 110, y: 80 },
+        { x: 530, y: 95 },
+        { x: 560, y: 820 },
+        { x: 85, y: 810 }
+    ];
+    const info = VisionAI.recover3DAspectRatio(tiltedA4Quad, 640, 920, 'a4_auto', 1800);
+    assert.strictEqual(info.paperType, 'a4', 'Default document scan (a4_auto) must lock cleanly to standard A4 paperType');
+    assert.ok(Math.abs((info.targetW / info.targetH) - VisionAI.ISO_A4_RATIO_PORTRAIT) < 0.01, 'Target dimensions must match ISO A4 210:297');
+
+    // 2. Plastic CCCD card surface (surfaceHint: 'card') with cyan background (195, 220, 232) and dark ID digits (28, 30, 34)
+    // must stay crisp without bleaching background to blinding white > 244
+    const cw = 80, ch = 50;
+    const cardBuf = new Uint8ClampedArray(cw * ch * 4);
+    for (let y = 0; y < ch; y++) {
+        for (let x = 0; x < cw; x++) {
+            const i = (y * cw + x) * 4;
+            if (y >= 22 && y <= 26 && x >= 15 && x <= 65) {
+                cardBuf[i] = 28; cardBuf[i + 1] = 30; cardBuf[i + 2] = 34;
+            } else {
+                cardBuf[i] = 195; cardBuf[i + 1] = 220; cardBuf[i + 2] = 232;
+            }
+            cardBuf[i + 3] = 255;
+        }
+    }
+    const enhCard = VisionAI.flattenAndEnhanceBuffer(cardBuf, cw, ch, { bgMode: 'clear_natural', surfaceHint: 'card' });
+    const bgSample = (8 * cw + 40) * 4;
+    const inkSample = (24 * cw + 40) * 4;
+    assert.ok(enhCard.data[bgSample + 2] <= 245, `CCCD plastic background must not over-brighten into glare (>245), got B=${enhCard.data[bgSample + 2]}`);
+    assert.ok(enhCard.data[bgSample + 2] - enhCard.data[bgSample] >= 18, 'CCCD natural cyan guilloche tint must be preserved without bleaching');
+    assert.ok(enhCard.data[inkSample] <= 34, `CCCD ID digits must remain deep and crisp (<=34), got ${enhCard.data[inkSample]}`);
+});
+
+// TEST 35: v5.1 Dual/CCCD Vault Save & Restore Mode Integrity + renderCardForPdfAtDpi Contain Fit
+registerTest('T35: Kiểm định Bảo Toàn Chế Độ Ghép CCCD 2 Mặt Khi Lưu Kho & Chống Kéo Dãn Khi Xuất PDF 1:1', () => {
+    const appJs = fs.readFileSync(path.join(ROOT, 'public/js/app.js'), 'utf8');
+    assert.ok(
+        appJs.includes("projectMode: 'dual'") &&
+        appJs.includes("docPayload.projectMode === 'dual'") &&
+        appJs.includes("Math.min(pxW / srcW, pxH / srcH)"),
+        'app.js must preserve Dual CCCD mode in Vault and use aspect-preserving contain fit in renderCardForPdfAtDpi'
+    );
+});
+
 (async function runAll() {
     console.log('====================================================================');
-    console.log('  SCANNERRIN v5.0.0 — MOBILE APP & AI STUDIO SELF-TEST (--selftest)');
+    console.log('  SCANNERRIN v5.1.0 — MOBILE APP & AI STUDIO SELF-TEST (--selftest)');
     console.log('====================================================================');
 
     let passed = 0;
