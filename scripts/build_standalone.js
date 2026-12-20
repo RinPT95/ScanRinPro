@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * ScanRinPro v3.0.0 — Single-File Standalone Bundler (For Phase 8 Packaging after Gate 2 Approval)
+ * ScanRinPro v4.0.0 — Single-File Standalone Bundler (For Phase 8 Packaging after Gate 2 Approval)
  * Combines public/index.html + liquidglass.css + logo-scanrinpro.svg +
- * vision-ai.js + ocr-translate.js + pdf-toolbox.js + vault-sync.js + app.js
+ * vision-ai.js + ocr-translate.js + pdf-toolbox.js + vault-sync.js + mobile-native.js + app.js
  * into dist/ScanRinPro_HTTP_SingleFile.html without external local asset dependencies.
  */
 'use strict';
@@ -21,15 +21,38 @@ function buildSingleFileBundle() {
     const ocrJs = fs.readFileSync(path.join(pub, 'js', 'ocr-translate.js'), 'utf8');
     const toolboxJs = fs.readFileSync(path.join(pub, 'js', 'pdf-toolbox.js'), 'utf8');
     const vaultJs = fs.readFileSync(path.join(pub, 'js', 'vault-sync.js'), 'utf8');
+    const mobileNativeJs = fs.readFileSync(path.join(pub, 'js', 'mobile-native.js'), 'utf8');
+    const autoUpdaterJs = fs.readFileSync(path.join(pub, 'js', 'auto-updater.js'), 'utf8');
     const appJs = fs.readFileSync(path.join(pub, 'js', 'app.js'), 'utf8').replace(
         "navigator.serviceWorker.register('./sw.js').catch(() => {});",
         '/* standalone single-file mode */'
     );
     const logoSvg = fs.readFileSync(path.join(pub, 'icons', 'logo-scanrinpro.svg'), 'utf8');
     const logoDataUri = 'data:image/svg+xml;base64,' + Buffer.from(logoSvg, 'utf8').toString('base64');
+    const icon192Buf = fs.readFileSync(path.join(pub, 'icons', 'icon-192.png'));
+    const icon192Uri = 'data:image/png;base64,' + icon192Buf.toString('base64');
 
     html = html.replace(/href="\.\/icons\/logo-scanrinpro\.svg"/g, `href="${logoDataUri}"`);
+    html = html.replace(/href="\.\/icons\/icon-192\.png"/g, `href="${icon192Uri}"`);
+    html = html.replace(/src="\.\/icons\/icon-192\.png"/g, `src="${icon192Uri}"`);
+    html = html.replace(/href="\.\/icons\/apple-touch-icon\.png"/g, `href="${icon192Uri}"`);
+    html = html.replace(/<link rel="apple-touch-startup-image"[^>]*>\s*/g, '');
     html = html.replace(/<link rel="manifest" href="\.\/manifest\.webmanifest">\s*/g, '');
+
+    // Point vendor scripts directly to CDN in single-file portable HTML mode
+    html = html.replace(
+        /<script src="\.\/vendor\/jspdf\.umd\.min\.js"[^>]*><\/script>/,
+        '<script>window.__SCANRINPRO_SINGLEFILE__=true;</script>\n    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>'
+    );
+    html = html.replace(
+        /<script src="\.\/vendor\/pdf\.min\.js"[^>]*><\/script>/,
+        '<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>'
+    );
+    html = html.replace(
+        /<script src="\.\/vendor\/heic2any\.min\.js"[^>]*><\/script>/,
+        '<script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>'
+    );
+
     html = html.replace(
         '<link rel="stylesheet" href="./css/liquidglass.css">',
         () => `<style>\n${css}\n</style>`
@@ -49,6 +72,14 @@ function buildSingleFileBundle() {
     html = html.replace(
         '<script src="./js/vault-sync.js"></script>',
         () => `<script>\n${vaultJs}\n</script>`
+    );
+    html = html.replace(
+        '<script src="./js/mobile-native.js"></script>',
+        () => `<script>\n${mobileNativeJs}\n</script>`
+    );
+    html = html.replace(
+        '<script src="./js/auto-updater.js"></script>',
+        () => `<script>\n${autoUpdaterJs}\n</script>`
     );
     html = html.replace(
         '<script src="./js/app.js"></script>',

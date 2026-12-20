@@ -1,0 +1,26 @@
+{
+  "name": "scanrinpro-mobile",
+  "version": "4.0.0",
+  "description": "ScanRinPro v4.0.0 — iOS & Android AI A4 Document Scanner, OmniFix Cleaner, 41-Language OCR & PDF Suite",
+  "private": true,
+  "scripts": {
+    "selftest": "node tests/selftest.js",
+    "sync:version": "node scripts/sync_version_manifest.js",
+    "bundle:single": "node scripts/build_standalone.js",
+    "build:apk": "bash scripts/build_android_apk.sh",
+    "cap:sync": "npx cap sync"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/app": "^6.0.2",
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/filesystem": "^6.0.2",
+    "@capacitor/haptics": "^6.0.2",
+    "@capacitor/ios": "^6.2.0",
+    "@capacitor/share": "^6.0.2",
+    "@capacitor/status-bar": "^6.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
+  }
+}

@@ -59,6 +59,8 @@ class ScanRinProHttpHandler(SimpleHTTPRequestHandler):
     extensions_map = {
         **SimpleHTTPRequestHandler.extensions_map,
         ".webmanifest": "application/manifest+json; charset=utf-8",
+        ".mobileconfig": "application/x-apple-aspen-config",
+        ".apk": "application/vnd.android.package-archive",
         ".svg": "image/svg+xml",
         ".js": "application/javascript; charset=utf-8",
         ".css": "text/css; charset=utf-8",
