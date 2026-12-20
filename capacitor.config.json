@@ -1,8 +1,8 @@
 {
   "appId": "com.rinpham.scanrinpro",
-  "appName": "ScanRinPro",
+  "appName": "ScannerRin",
   "webDir": "public",
-  "backgroundColor": "#eaf0f7",
+  "backgroundColor": "#0b1220",
   "server": {
     "androidScheme": "https",
     "iosScheme": "capacitor"
@@ -20,8 +20,8 @@
   "plugins": {
     "StatusBar": {
       "overlaysWebView": false,
-      "style": "LIGHT",
-      "backgroundColor": "#eaf0f7"
+      "style": "DARK",
+      "backgroundColor": "#0b1220"
     }
   }
 }

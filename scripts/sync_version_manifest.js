@@ -52,7 +52,7 @@ function extractLatestChangelogInfo(changelogMd, targetVersion) {
     const hit = (targetVersion && sections.find((s) => s.version === targetVersion)) || sections[0];
     return {
         releasedAt: hit ? hit.releasedAt : new Date().toISOString().slice(0, 10),
-        items: hit && hit.items.length ? hit.items : [`Cập nhật tính năng và tối ưu chất lượng quét ScanRinPro ${targetVersion}`],
+        items: hit && hit.items.length ? hit.items : [`Cập nhật tính năng và tối ưu chất lượng quét ScannerRin ${targetVersion}`],
         history: sections
     };
 }
@@ -66,13 +66,13 @@ function syncVersionManifest() {
 
     const { releasedAt, items, history } = extractLatestChangelogInfo(changelogMd, version);
     const manifest = {
-        app: 'ScanRinPro',
+        app: 'ScannerRin',
         version,
         versionCode: computeVersionCode(version),
         releasedAt,
         webUrl: 'https://rinpt95.github.io/',
-        apkUrl: 'https://rinpt95.github.io/downloads/ScanRinPro.apk',
-        iosProfileUrl: 'https://rinpt95.github.io/downloads/ScanRinPro-iOS.mobileconfig',
+        apkUrl: 'https://rinpt95.github.io/downloads/ScannerRin.apk',
+        iosProfileUrl: 'https://rinpt95.github.io/downloads/ScannerRin-iOS.mobileconfig',
         releasePageUrl: `https://github.com/RinPT95/ScanRinPro/releases/tag/v${version}`,
         changelog: items,
         history

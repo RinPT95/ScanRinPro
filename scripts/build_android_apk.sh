@@ -10,7 +10,7 @@ node "$ROOT_DIR/scripts/sync_version_manifest.js"
 python3 "$ROOT_DIR/scripts/generate_mobile_assets.py"
 
 echo "=== [2/4] Syncing Web Assets & Plugins to Capacitor Android & iOS ==="
-rm -f "$ROOT_DIR/public/downloads/ScanRinPro.apk"
+rm -f "$ROOT_DIR/public/downloads/ScannerRin.apk" "$ROOT_DIR/public/downloads/ScanRinPro.apk"
 (cd "$ROOT_DIR" && npx cap copy android && npx cap copy ios)
 rm -rf "$ROOT_DIR/android/app/src/main/assets/public/downloads"
 
@@ -31,15 +31,16 @@ if [[ ! -f "$KEYSTORE_FILE" ]]; then
         -alias "$KEY_ALIAS" \
         -keyalg RSA -keysize 2048 -validity 10000 \
         -storepass "$KS_PASS" -keypass "$KS_PASS" \
-        -dname "CN=ScanRinPro, OU=MobileStudio, O=RinPham, L=DongNai, ST=DongNai, C=VN"
+        -dname "CN=ScannerRin, OU=MobileStudio, O=RinPham, L=DongNai, ST=DongNai, C=VN"
 fi
 
 BUILD_TOOLS_DIR="$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)"
 UNSIGNED_APK="$(find "$ROOT_DIR/android/app/build/outputs/apk/release" -name "*-unsigned.apk" | head -n 1)"
-ALIGNED_TMP="/tmp/ScanRinPro-aligned.apk"
-OUT_APK="$ROOT_DIR/public/downloads/ScanRinPro.apk"
+ALIGNED_TMP="/tmp/ScannerRin-aligned.apk"
+OUT_APK="$ROOT_DIR/public/downloads/ScannerRin.apk"
+COMPAT_APK="$ROOT_DIR/public/downloads/ScanRinPro.apk"
 
-rm -f "$ALIGNED_TMP" "$OUT_APK" "$OUT_APK.idsig"
+rm -f "$ALIGNED_TMP" "$OUT_APK" "$OUT_APK.idsig" "$COMPAT_APK"
 "$BUILD_TOOLS_DIR/zipalign" -p 4 "$UNSIGNED_APK" "$ALIGNED_TMP"
 "$BUILD_TOOLS_DIR/apksigner" sign \
     --ks "$KEYSTORE_FILE" \
@@ -53,6 +54,7 @@ rm -f "$ALIGNED_TMP" "$OUT_APK" "$OUT_APK.idsig"
     --out "$OUT_APK" \
     "$ALIGNED_TMP"
 rm -f "$ALIGNED_TMP" "$OUT_APK.idsig"
+cp "$OUT_APK" "$COMPAT_APK"
 
 "$BUILD_TOOLS_DIR/apksigner" verify --verbose "$OUT_APK"
 ls -lh "$OUT_APK"

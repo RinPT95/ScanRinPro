@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * ScanRinPro v4.0.0 — Single-File Standalone Bundler (For Phase 8 Packaging after Gate 2 Approval)
- * Combines public/index.html + liquidglass.css + logo-scanrinpro.svg +
- * vision-ai.js + ocr-translate.js + pdf-toolbox.js + vault-sync.js + mobile-native.js + app.js
- * into dist/ScanRinPro_HTTP_SingleFile.html without external local asset dependencies.
+ * ScannerRin v5.0.0 — Single-File Standalone Bundler (For Phase 8 Packaging after Gate 2 Approval)
+ * Combines public/index.html + liquidglass.css + logo-scannerrin.svg +
+ * vision-ai.js + ocr-translate.js + pdf-toolbox.js + vault-sync.js + editor-suite.js + mobile-native.js + auto-updater.js + app.js
+ * into dist/ScannerRin_HTTP_SingleFile.html without external local asset dependencies.
  */
 'use strict';
 
@@ -21,17 +21,20 @@ function buildSingleFileBundle() {
     const ocrJs = fs.readFileSync(path.join(pub, 'js', 'ocr-translate.js'), 'utf8');
     const toolboxJs = fs.readFileSync(path.join(pub, 'js', 'pdf-toolbox.js'), 'utf8');
     const vaultJs = fs.readFileSync(path.join(pub, 'js', 'vault-sync.js'), 'utf8');
+    const editorSuiteJs = fs.readFileSync(path.join(pub, 'js', 'editor-suite.js'), 'utf8');
     const mobileNativeJs = fs.readFileSync(path.join(pub, 'js', 'mobile-native.js'), 'utf8');
     const autoUpdaterJs = fs.readFileSync(path.join(pub, 'js', 'auto-updater.js'), 'utf8');
     const appJs = fs.readFileSync(path.join(pub, 'js', 'app.js'), 'utf8').replace(
         "navigator.serviceWorker.register('./sw.js').catch(() => {});",
         '/* standalone single-file mode */'
     );
-    const logoSvg = fs.readFileSync(path.join(pub, 'icons', 'logo-scanrinpro.svg'), 'utf8');
+    const logoSvg = fs.readFileSync(path.join(pub, 'icons', 'logo-scannerrin.svg'), 'utf8');
     const logoDataUri = 'data:image/svg+xml;base64,' + Buffer.from(logoSvg, 'utf8').toString('base64');
     const icon192Buf = fs.readFileSync(path.join(pub, 'icons', 'icon-192.png'));
     const icon192Uri = 'data:image/png;base64,' + icon192Buf.toString('base64');
 
+    html = html.replace(/href="\.\/icons\/logo-scannerrin\.svg"/g, `href="${logoDataUri}"`);
+    html = html.replace(/src="\.\/icons\/logo-scannerrin\.svg"/g, `src="${logoDataUri}"`);
     html = html.replace(/href="\.\/icons\/logo-scanrinpro\.svg"/g, `href="${logoDataUri}"`);
     html = html.replace(/src="\.\/icons\/logo-scanrinpro\.svg"/g, `src="${logoDataUri}"`);
     html = html.replace(/href="\.\/icons\/icon-192\.png"/g, `href="${icon192Uri}"`);
@@ -75,6 +78,10 @@ function buildSingleFileBundle() {
         () => `<script>\n${vaultJs}\n</script>`
     );
     html = html.replace(
+        '<script src="./js/editor-suite.js"></script>',
+        () => `<script>\n${editorSuiteJs}\n</script>`
+    );
+    html = html.replace(
         '<script src="./js/mobile-native.js"></script>',
         () => `<script>\n${mobileNativeJs}\n</script>`
     );
@@ -88,7 +95,7 @@ function buildSingleFileBundle() {
     );
 
     fs.mkdirSync(dist, { recursive: true });
-    const outPath = path.join(dist, 'ScanRinPro_HTTP_SingleFile.html');
+    const outPath = path.join(dist, 'ScannerRin_HTTP_SingleFile.html');
     fs.writeFileSync(outPath, html, 'utf8');
     return outPath;
 }
