@@ -24,8 +24,8 @@ def lerp_color(c1, c2, t: float):
 
 
 def build_diagonal_gradient(size: int) -> Image.Image:
-    """Renders smooth Liquid Glass diagonal gradient (#1B78F5 -> #0284C7 -> #0D9488)."""
-    c_top = (27, 120, 245)
+    """Renders smooth Liquid Glass diagonal gradient (#0A58CA -> #0284C7 -> #0D9488)."""
+    c_top = (10, 88, 202)
     c_mid = (2, 132, 199)
     c_bot = (13, 148, 136)
 
@@ -36,57 +36,91 @@ def build_diagonal_gradient(size: int) -> Image.Image:
     for y in range(small):
         for x in range(small):
             t = (x + y) / denom
-            if t < 0.55:
-                col = lerp_color(c_top, c_mid, t / 0.55)
+            if t < 0.52:
+                col = lerp_color(c_top, c_mid, t / 0.52)
             else:
-                col = lerp_color(c_mid, c_bot, (t - 0.55) / 0.45)
+                col = lerp_color(c_mid, c_bot, (t - 0.52) / 0.48)
             px[x, y] = col
 
     return grad.resize((size, size), Image.Resampling.BICUBIC).convert("RGBA")
 
 
 def draw_scanner_glyph(canvas: Image.Image, glyph_scale: float = 1.0) -> None:
-    """Draws the unified ScanRinPro A4 Glass Document + 4 AI Corner Brackets + Laser Beam."""
+    """Draws the unified ScanRinPro v4.2 Liquid Glass Dual-Sheet + ID Badge + 4 Rounded AI Brackets + Emerald Laser Beam."""
     S = canvas.width
     cx = cy = S * 0.5
 
     def tx(v: float) -> float:
-        # Map 0..128 design space around center 64 with glyph_scale
         return cx + ((v - 64.0) / 128.0) * S * glyph_scale
 
     def sw(w: float) -> int:
         return max(2, int(round((w / 128.0) * S * glyph_scale)))
 
-    # 1. Soft drop shadow under A4 glass sheet
+    # 1. Back translucent frosted glass sheet (Merge / 2-Sided indicator)
+    back_layer = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    bdraw_sheet = ImageDraw.Draw(back_layer)
+    bdraw_sheet.rounded_rectangle(
+        [tx(44), tx(23), tx(94), tx(93)],
+        radius=sw(8.0),
+        fill=(224, 247, 255, 86),
+        outline=(255, 255, 255, 138),
+        width=max(1, sw(1.6)),
+    )
+    canvas.alpha_composite(back_layer)
+
+    # 2. Soft drop shadow under front glass sheet
     shadow_layer = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     sdraw = ImageDraw.Draw(shadow_layer)
     sdraw.rounded_rectangle(
-        [tx(37), tx(29), tx(91), tx(103)],
-        radius=sw(7.5),
-        fill=(6, 28, 62, 72),
+        [tx(34), tx(31), tx(88), tx(104)],
+        radius=sw(8.0),
+        fill=(4, 24, 56, 86),
     )
-    shadow_layer = shadow_layer.filter(ImageFilter.GaussianBlur(radius=max(2, S // 42)))
+    shadow_layer = shadow_layer.filter(ImageFilter.GaussianBlur(radius=max(2, S // 38)))
     canvas.alpha_composite(shadow_layer)
 
-    # 2. A4 Document Glass Sheet
+    # 3. Front Crisp A4 / CCCD Glass Sheet with Folded Dog-Ear Corner
+    sheet_mask = Image.new("L", (S, S), 0)
+    mdraw = ImageDraw.Draw(sheet_mask)
+    mdraw.rounded_rectangle([tx(34), tx(29), tx(88), tx(102)], radius=sw(8.0), fill=255)
+    # Cut top-right corner triangle for dog-ear fold
+    mdraw.polygon([(tx(75), tx(27)), (tx(90), tx(27)), (tx(90), tx(42))], fill=0)
+
+    sheet_fill = Image.new("RGBA", (S, S), (247, 252, 255, 248))
     sheet_layer = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    sheet_layer.paste(sheet_fill, (0, 0), sheet_mask)
+
     draw = ImageDraw.Draw(sheet_layer)
+    # Folded dog-ear flap
+    draw.polygon(
+        [(tx(75), tx(29)), (tx(75), tx(42)), (tx(88), tx(42))],
+        fill=(186, 230, 253, 232),
+    )
+
+    # Smart AI / ID Portrait-QR mini badge on top-left of front sheet
     draw.rounded_rectangle(
-        [tx(37), tx(27), tx(91), tx(101)],
-        radius=sw(7.5),
-        fill=(248, 253, 255, 244),
-        outline=(255, 255, 255, 255),
-        width=max(1, sw(1.2)),
+        [tx(41), tx(39), tx(55), tx(53)],
+        radius=sw(3.8),
+        fill=(10, 102, 230, 230),
+    )
+    r_head = sw(2.4)
+    hx, hy = tx(48.0), tx(44.2)
+    draw.ellipse([hx - r_head, hy - r_head, hx + r_head, hy + r_head], fill=(255, 255, 255, 255))
+    draw.pieslice(
+        [tx(43.8), tx(47.4), tx(52.2), tx(53.4)],
+        start=180,
+        end=360,
+        fill=(255, 255, 255, 255),
     )
 
     # Document text lines
     lines = [
-        (46, 43, 76, 43, (10, 102, 230, 175)),
-        (46, 53, 82, 53, (10, 102, 230, 130)),
-        (46, 75, 80, 75, (13, 148, 136, 150)),
-        (46, 85, 69, 85, (13, 148, 136, 120)),
+        (60, 42.5, 73, 42.5, (10, 102, 230, 210)),
+        (60, 50.5, 80, 50.5, (10, 102, 230, 152)),
+        (41, 76.5, 80, 76.5, (13, 148, 136, 200)),
+        (41, 86.5, 69, 86.5, (13, 148, 136, 148)),
     ]
-    lw = sw(3.6)
+    lw = sw(3.5)
     for x0, y0, x1, y1, col in lines:
         draw.rounded_rectangle(
             [tx(x0), tx(y0) - lw * 0.5, tx(x1), tx(y1) + lw * 0.5],
@@ -94,82 +128,94 @@ def draw_scanner_glyph(canvas: Image.Image, glyph_scale: float = 1.0) -> None:
             fill=col,
         )
 
-    # 3. 4 AI Corner Lock Brackets
-    bw = sw(5.2)
-    bcol = (255, 255, 255, 255)
-    r_c = sw(5.0)
-
-    def draw_corner_bracket(pts):
-        for i in range(len(pts) - 1):
-            p0, p1 = pts[i], pts[i + 1]
-            draw.line([p0, p1], fill=bcol, width=bw)
-        for px_pt, py_pt in pts:
-            draw.ellipse(
-                [px_pt - bw * 0.48, py_pt - bw * 0.48, px_pt + bw * 0.48, py_pt + bw * 0.48],
-                fill=bcol,
-            )
-
-    # TL, TR, BR, BL brackets
-    draw_corner_bracket([(tx(25), tx(37)), (tx(25), tx(22)), (tx(40), tx(22))])
-    draw_corner_bracket([(tx(88), tx(22)), (tx(103), tx(22)), (tx(103), tx(37))])
-    draw_corner_bracket([(tx(103), tx(91)), (tx(103), tx(106)), (tx(88), tx(106))])
-    draw_corner_bracket([(tx(40), tx(106)), (tx(25), tx(106)), (tx(25), tx(91))])
-    _ = r_c
-
     canvas.alpha_composite(sheet_layer)
 
-    # 4. Luminous Emerald Laser Scan Beam + Optical Glow
+    # 4. 4 Smooth Rounded White AI Corner-Lock Brackets (seamless rounded_rectangle + cutouts + round caps)
+    bw = sw(5.2)
+    half_bw = bw * 0.5
+    bcol = (255, 255, 255, 255)
+    bracket_layer = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    bk_draw = ImageDraw.Draw(bracket_layer)
+    bk_draw.rounded_rectangle(
+        [tx(22) - half_bw, tx(20) - half_bw, tx(106) + half_bw, tx(108) + half_bw],
+        radius=int(round(sw(6.0) + half_bw)),
+        outline=bcol,
+        width=bw,
+    )
+    # Erase middle horizontal & vertical gaps
+    bk_draw.rectangle([tx(38), 0, tx(90), S], fill=(0, 0, 0, 0))
+    bk_draw.rectangle([0, tx(36), S, tx(92)], fill=(0, 0, 0, 0))
+    # Round end-caps at the 8 bracket tips
+    for cap_x, cap_y in (
+        (38, 20), (90, 20), (38, 108), (90, 108),
+        (22, 36), (106, 36), (22, 92), (106, 92),
+    ):
+        px_c, py_c = tx(cap_x), tx(cap_y)
+        bk_draw.ellipse(
+            [px_c - half_bw, py_c - half_bw, px_c + half_bw, py_c + half_bw],
+            fill=bcol,
+        )
+    canvas.alpha_composite(bracket_layer)
+
+    # 5. Luminous Emerald-Cyan Optical Scan Curtain + Laser Core
     glow_layer = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     gdraw = ImageDraw.Draw(glow_layer)
-    beam_h = sw(5.6)
+    beam_h = sw(6.4)
     gdraw.rounded_rectangle(
-        [tx(17), tx(64) - beam_h, tx(111), tx(64) + beam_h],
+        [tx(16), tx(64) - beam_h * 1.4, tx(112), tx(64) + beam_h * 1.4],
         radius=beam_h,
-        fill=(52, 211, 153, 155),
+        fill=(16, 185, 129, 138),
     )
-    glow_layer = glow_layer.filter(ImageFilter.GaussianBlur(radius=max(2, S // 36)))
+    glow_layer = glow_layer.filter(ImageFilter.GaussianBlur(radius=max(3, S // 30)))
     canvas.alpha_composite(glow_layer)
 
     b_layer = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     bdraw = ImageDraw.Draw(b_layer)
     bdraw.rounded_rectangle(
-        [tx(18), tx(64) - beam_h * 0.52, tx(110), tx(64) + beam_h * 0.52],
-        radius=beam_h * 0.52,
+        [tx(16), tx(64) - sw(2.4), tx(112), tx(64) + sw(2.4)],
+        radius=sw(2.4),
         fill=(167, 243, 208, 255),
+    )
+    bdraw.rounded_rectangle(
+        [tx(28), tx(64) - sw(1.1), tx(100), tx(64) + sw(1.1)],
+        radius=sw(1.1),
+        fill=(240, 253, 244, 255),
     )
     canvas.alpha_composite(b_layer)
 
 
 def render_master_icon(target_size: int, full_bleed_opaque: bool, glyph_scale: float = 1.0) -> Image.Image:
-    """Renders supersampled 2x/4x anti-aliased icon."""
+    """Renders supersampled 2x/4x anti-aliased Liquid Glass squircle icon."""
     ss = max(target_size * 2, 1024) if target_size <= 512 else 2048
     bg = build_diagonal_gradient(ss)
 
+    # Top curved Liquid Glass specular dome reflection
+    sheen = Image.new("RGBA", (ss, ss), (0, 0, 0, 0))
+    sdraw = ImageDraw.Draw(sheen)
+    sdraw.ellipse([-ss * 0.16, -ss * 0.48, ss * 1.16, ss * 0.44], fill=(255, 255, 255, 44))
+    sheen = sheen.filter(ImageFilter.GaussianBlur(radius=max(4, ss // 32)))
+    bg.alpha_composite(sheen)
+
     if full_bleed_opaque:
         base = bg
-        # Subtle top specular glass sheen
-        sheen = Image.new("RGBA", (ss, ss), (0, 0, 0, 0))
-        sdraw = ImageDraw.Draw(sheen)
-        sdraw.ellipse([-ss * 0.2, -ss * 0.55, ss * 1.2, ss * 0.42], fill=(255, 255, 255, 34))
-        base.alpha_composite(sheen)
     else:
         mask = Image.new("L", (ss, ss), 0)
         mdraw = ImageDraw.Draw(mask)
         pad = int(round(ss * (6.0 / 128.0)))
-        rad = int(round(ss * (29.5 / 128.0)))
+        rad = int(round(ss * (30.0 / 128.0)))
         mdraw.rounded_rectangle([pad, pad, ss - pad, ss - pad], radius=rad, fill=255)
 
         base = Image.new("RGBA", (ss, ss), (0, 0, 0, 0))
         base.paste(bg, (0, 0), mask)
 
-        # Specular Liquid Glass inner border
+        # Specular Liquid Glass inner refractive border
         border = Image.new("RGBA", (ss, ss), (0, 0, 0, 0))
         bdraw = ImageDraw.Draw(border)
-        in_pad = int(round(ss * (7.5 / 128.0)))
+        in_pad = int(round(ss * (7.3 / 128.0)))
         bdraw.rounded_rectangle(
             [in_pad, in_pad, ss - in_pad, ss - in_pad],
-            radius=int(round(ss * (28.0 / 128.0))),
-            outline=(255, 255, 255, 110),
+            radius=int(round(ss * (28.7 / 128.0))),
+            outline=(255, 255, 255, 132),
             width=max(2, int(round(ss * (2.2 / 128.0)))),
         )
         base.alpha_composite(border)
@@ -288,7 +334,7 @@ def sync_native_android_and_ios_assets(store_1024: Image.Image) -> None:
                 f.write(
                     '<?xml version="1.0" encoding="utf-8"?>\n'
                     '<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">\n'
-                    '    <gradient android:angle="315" android:startColor="#1B78F5" android:centerColor="#0284C7" android:endColor="#0D9488" android:type="linear" />\n'
+                    '    <gradient android:angle="315" android:startColor="#0A58CA" android:centerColor="#0284C7" android:endColor="#0D9488" android:type="linear" />\n'
                     '</shape>\n'
                 )
 
