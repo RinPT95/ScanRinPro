@@ -67,8 +67,8 @@ function readPngHeaderInfo(filePath) {
     };
 }
 
-// TEST 1: File structure, VERSION (4.0.0) & Windows .bat CRLF compliance
-registerTest('T1: Cấu trúc dự án v4.0.0, VERSION, CLAUDE.md & chuẩn .bat CRLF', () => {
+// TEST 1: File structure, VERSION (4.1.0) & Windows .bat CRLF compliance
+registerTest('T1: Cấu trúc dự án v4.1.0, VERSION, CLAUDE.md & chuẩn .bat CRLF', () => {
     const requiredFiles = [
         'CLAUDE.md',
         'VERSION',
@@ -100,10 +100,10 @@ registerTest('T1: Cấu trúc dự án v4.0.0, VERSION, CLAUDE.md & chuẩn .bat
     }
 
     const ver = fs.readFileSync(path.join(ROOT, 'VERSION'), 'utf8').trim();
-    assert.strictEqual(ver, '4.0.0', 'VERSION must be 4.0.0');
+    assert.strictEqual(ver, '4.1.0', 'VERSION must be 4.1.0');
 
     const appJs = fs.readFileSync(path.join(ROOT, 'public/js/app.js'), 'utf8');
-    assert.ok(appJs.includes("const APP_VERSION = '4.0.0';"), 'app.js APP_VERSION must match 4.0.0');
+    assert.ok(appJs.includes("const APP_VERSION = '4.1.0';"), 'app.js APP_VERSION must match 4.1.0');
 
     const batBuf = fs.readFileSync(path.join(ROOT, 'CHAY_SCANRINPRO_HTTP.bat'));
     const batStr = batBuf.toString('utf8');
@@ -450,7 +450,7 @@ registerTest('T14: Kiểm định Engine Ngoại tuyến 100% (Local public/vend
     assert.ok(html.includes('src="./vendor/heic2any.min.js"'), 'index.html must load local heic2any');
 
     const sw = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
-    assert.ok(sw.includes("CACHE_NAME = 'scanrinpro-v4.0.0'"));
+    assert.ok(sw.includes("CACHE_NAME = 'scanrinpro-v4.1.0'"));
     assert.ok(
         sw.includes("'./vendor/jspdf.umd.min.js'") &&
         sw.includes("'./js/mobile-native.js'") &&
@@ -493,8 +493,11 @@ import plistlib, json
 with open("public/downloads/ScanRinPro-iOS.mobileconfig", "rb") as f:
     mc = plistlib.load(f)
 assert mc["PayloadType"] == "Configuration"
+assert mc["PayloadDisplayName"] == "ScanRinPro"
 wc = mc["PayloadContent"][0]
 assert wc["PayloadType"] == "com.apple.webClip.managed"
+assert wc["Label"] == "ScanRinPro"
+assert wc["PayloadDisplayName"] == "ScanRinPro"
 assert wc["FullScreen"] is True
 assert wc["Precomposed"] is True
 assert isinstance(wc["Icon"], bytes) and len(wc["Icon"]) > 5000
@@ -503,7 +506,7 @@ assert wc["Icon"][:8] == b"\\x89PNG\\r\\n\\x1a\\n"
 with open("ios/App/App/Info.plist", "rb") as f:
     ip = plistlib.load(f)
 assert ip["CFBundleDisplayName"] == "ScanRinPro"
-assert ip["CFBundleShortVersionString"] == "4.0.0"
+assert ip["CFBundleShortVersionString"] == "4.1.0"
 assert len(ip.get("NSCameraUsageDescription", "")) > 15
 assert len(ip.get("NSPhotoLibraryUsageDescription", "")) > 15
 assert ip.get("UIFileSharingEnabled") is True
@@ -563,9 +566,9 @@ registerTest('T18: Kiểm định Tệp version.json & Đồng bộ tự động
     const diskJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/version.json'), 'utf8'));
 
     assert.strictEqual(diskJson.version, verFile, 'public/version.json must match VERSION file');
-    assert.strictEqual(diskJson.versionCode, 400, 'v4.0.0 must map to versionCode 400');
+    assert.strictEqual(diskJson.versionCode, 410, 'v4.1.0 must map to versionCode 410');
     assert.strictEqual(diskJson.version, manifest.version);
-    assert.ok(Array.isArray(diskJson.changelog) && diskJson.changelog.length >= 4, 'Changelog array must contain v4.0.0 items');
+    assert.ok(Array.isArray(diskJson.changelog) && diskJson.changelog.length >= 3, 'Changelog array must contain v4.1.0 items');
     assert.ok(diskJson.apkUrl.endsWith('/downloads/ScanRinPro.apk'), 'Invalid apkUrl in version.json');
     assert.ok(diskJson.iosProfileUrl.endsWith('/downloads/ScanRinPro-iOS.mobileconfig'), 'Invalid iosProfileUrl in version.json');
     for (const item of diskJson.changelog) {
@@ -579,7 +582,7 @@ registerTest('T19: Kiểm định Engine AutoUpdater — So sánh SemVer, Phân 
     assert.strictEqual(AutoUpdater.compareSemver('v4.0.1', '4.0.0'), 1);
     assert.strictEqual(AutoUpdater.compareSemver('5.0.0', '4.9.9'), 1);
     assert.strictEqual(AutoUpdater.compareSemver('3.0.0', '4.0.0'), -1);
-    assert.strictEqual(AutoUpdater.compareSemver('4.0.0', 'v4.0.0'), 0);
+    assert.strictEqual(AutoUpdater.compareSemver('4.1.0', 'v4.1.0'), 0);
 
     const parsedRel = AutoUpdater.parseGithubReleaseApiPayload({
         tag_name: 'v4.2.0',
@@ -601,20 +604,20 @@ registerTest('T19: Kiểm định Engine AutoUpdater — So sánh SemVer, Phân 
     assert.strictEqual(parsedRel.changelog[0], 'Nâng cấp AI: Tự làm sạch viền giấy siêu tốc.');
     assert.ok(parsedRel.apkUrl.includes('/releases/download/v4.2.0/ScanRinPro.apk'));
 
-    const updRes = await AutoUpdater.checkForGithubUpdate('4.0.0', {
+    const updRes = await AutoUpdater.checkForGithubUpdate('4.1.0', {
         mockRemoteManifest: {
-            version: '4.1.0',
+            version: '4.2.0',
             releasedAt: '2026-12-21',
             changelog: ['Bản cập nhật thử nghiệm từ GitHub']
         }
     });
     assert.strictEqual(updRes.ok, true);
     assert.strictEqual(updRes.hasUpdate, true);
-    assert.strictEqual(updRes.latestVersion, '4.1.0');
+    assert.strictEqual(updRes.latestVersion, '4.2.0');
 
-    const sameRes = await AutoUpdater.checkForGithubUpdate('4.0.0', {
+    const sameRes = await AutoUpdater.checkForGithubUpdate('4.1.0', {
         mockRemoteManifest: {
-            version: '4.0.0',
+            version: '4.1.0',
             releasedAt: '2026-12-20',
             changelog: ['Đang là bản mới nhất']
         }
@@ -623,9 +626,102 @@ registerTest('T19: Kiểm định Engine AutoUpdater — So sánh SemVer, Phân 
     assert.strictEqual(sameRes.hasUpdate, false);
 });
 
+// TEST 20: VisionAI v4.1 Anti-False-Positive Floor/Chair Rejection & White-on-Light-Desk Detection
+registerTest('T20: Kiểm định AI 4-Góc v4.1 — Chống bắt nhầm nền sàn đá/ghế gỗ & Bắt chuẩn giấy trắng trên bàn sáng', () => {
+    const W = 540, H = 720;
+
+    // Case A: White A4 sheet on light gray/white table (subtle 28-level difference)
+    const bufLight = new Uint8ClampedArray(W * H * 4);
+    const gt = [
+        { x: 96,  y: 90  },
+        { x: 432, y: 108 },
+        { x: 454, y: 622 },
+        { x: 78,  y: 604 }
+    ];
+    for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+            const i = (y * W + x) * 4;
+            if (pointInPoly(x, y, gt)) {
+                const isText = (y % 26 === 12) && (x > 130 && x < 400);
+                const v = isText ? 48 : 246;
+                bufLight[i] = v; bufLight[i + 1] = v; bufLight[i + 2] = v;
+            } else {
+                bufLight[i] = 212; bufLight[i + 1] = 214; bufLight[i + 2] = 218;
+            }
+            bufLight[i + 3] = 255;
+        }
+    }
+    const resLight = VisionAI.detectDocumentQuadFromPixels(bufLight, W, H, { modeHint: 'a4_auto' });
+    assert.strictEqual(resLight.detected, true, 'Must detect white A4 document on light table');
+    assert.ok(resLight.confidence >= 0.65, `Expected high confidence on light desk, got ${resLight.confidence}`);
+    const diag = Math.hypot(W, H);
+    for (let i = 0; i < 4; i++) {
+        const errPct = (Math.hypot(resLight.corners[i].x - gt[i].x, resLight.corners[i].y - gt[i].y) / diag) * 100;
+        assert.ok(errPct < 3.0, `Corner ${i} error ${errPct.toFixed(2)}% > 3.0%`);
+    }
+
+    // Case B: Outdoor textured slate stone patio + mortar cracks + sandal + wooden chair leg (NO paper — IMG_5742 reproduction)
+    const bufClutter = new Uint8ClampedArray(W * H * 4);
+    for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+            const i = (y * W + x) * 4;
+            const noise = ((x * 37 + y * 91 + ((x * y) % 29)) % 28) - 14;
+            const mortar = (Math.abs((x + y * 0.4) % 150) < 3.5 || Math.abs((y - x * 0.35) % 175) < 3.5);
+            if (x > W * 0.74) {
+                const slat = (y % 58 < 40);
+                bufClutter[i]     = Math.min(255, (slat ? 188 : 130) + noise);
+                bufClutter[i + 1] = Math.min(255, (slat ? 142 : 95) + noise);
+                bufClutter[i + 2] = Math.max(0, (slat ? 76 : 52) + noise);
+            } else if (Math.hypot(x - W * 0.46, y - H * 0.18) < 42) {
+                bufClutter[i] = 215; bufClutter[i + 1] = 224; bufClutter[i + 2] = 218;
+            } else if (mortar) {
+                bufClutter[i] = 152 + noise; bufClutter[i + 1] = 156 + noise; bufClutter[i + 2] = 150 + noise;
+            } else {
+                bufClutter[i] = 104 + noise; bufClutter[i + 1] = 112 + noise; bufClutter[i + 2] = 108 + noise;
+            }
+            bufClutter[i + 3] = 255;
+        }
+    }
+    const resClutter = VisionAI.detectDocumentQuadFromPixels(bufClutter, W, H, { modeHint: 'a4_auto' });
+    assert.strictEqual(resClutter.detected, false, 'Must NOT falsely detect 4 document corners on stone floor + chair without paper');
+});
+
+// TEST 21: Clean External App Name ("ScanRinPro" only) vs Full Version/Copyright in App Info + Fullscreen Camera Studio
+registerTest('T21: Kiểm định Tên App bên ngoài thuần túy "ScanRinPro" (0% v...) & Phiên bản/Bản quyền trong Thông tin + Camera Full màn', () => {
+    const html = fs.readFileSync(path.join(ROOT, 'public/index.html'), 'utf8');
+    const css = fs.readFileSync(path.join(ROOT, 'public/css/liquidglass.css'), 'utf8');
+    const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/manifest.webmanifest'), 'utf8'));
+    const androidStrings = fs.readFileSync(path.join(ROOT, 'android/app/src/main/res/values/strings.xml'), 'utf8');
+
+    // 1. External app names MUST be strictly "ScanRinPro" with 0% "v4." / "v..." suffixes
+    const titleMatch = html.match(/<title>([^<]+)<\/title>/i);
+    assert.ok(titleMatch && titleMatch[1].trim() === 'ScanRinPro', `<title> must be strictly "ScanRinPro", got "${titleMatch?.[1]}"`);
+    assert.strictEqual(manifest.name, 'ScanRinPro', 'manifest.name must be strictly "ScanRinPro"');
+    assert.strictEqual(manifest.short_name, 'ScanRinPro', 'manifest.short_name must be strictly "ScanRinPro"');
+    assert.ok(androidStrings.includes('<string name="app_name">ScanRinPro</string>'), 'Android app_name must be ScanRinPro');
+
+    const h1Match = html.match(/<div class="brand-titles">\s*<h1>([\s\S]*?)<\/h1>/i);
+    assert.ok(h1Match && h1Match[1].trim() === 'ScanRinPro', `Main header <h1> must be strictly "ScanRinPro", got "${h1Match?.[1]}"`);
+    assert.ok(!/\bv4\.\d+/i.test(html.match(/<footer[\s\S]*?<\/footer>/i)?.[0] || ''), 'Outer footer must not show v4.x version tag');
+
+    // 2. Inside App Info modal (#updateAppModal): must display exact version (4.1.0) & full Copyright
+    assert.ok(html.includes('id="aboutVersionBadge"') && html.includes('Phiên bản 4.1.0'), 'App Info modal must display Phiên bản 4.1.0');
+    assert.ok(
+        html.includes('id="aboutCopyrightText"') &&
+        html.includes('Tiến Phạm') &&
+        html.includes('Ban QLDA ĐTXD công trình Nông Nghiệp'),
+        'App Info modal must display full copyright owner info'
+    );
+
+    // 3. Camera modal must be full-screen 100vw x 100dvh with fit-mode toggle
+    assert.ok(html.includes('id="cameraModal" class="camera-fullscreen-modal'), '#cameraModal must use .camera-fullscreen-modal');
+    assert.ok(html.includes('id="btnCameraViewMode"'), 'Camera must include full-screen / full-sensor fit toggle');
+    assert.ok(css.includes('width: 100vw;') && css.includes('height: 100dvh;'), 'Full-screen camera CSS must span 100vw x 100dvh');
+});
+
 (async function runAll() {
     console.log('====================================================================');
-    console.log('  SCANRINPRO v4.0.0 — MOBILE APP & AI STUDIO SELF-TEST (--selftest)');
+    console.log('  SCANRINPRO v4.1.0 — MOBILE APP & AI STUDIO SELF-TEST (--selftest)');
     console.log('====================================================================');
 
     let passed = 0;
