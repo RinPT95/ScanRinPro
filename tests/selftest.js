@@ -32,6 +32,7 @@ const VisionAI = require('../public/js/vision-ai.js');
 const OcrTranslate = require('../public/js/ocr-translate.js');
 const PdfToolbox = require('../public/js/pdf-toolbox.js');
 const VaultSync = require('../public/js/vault-sync.js');
+const EditorSuite = require('../public/js/editor-suite.js');
 const MobileNative = require('../public/js/mobile-native.js');
 const AutoUpdater = require('../public/js/auto-updater.js');
 const VersionSync = require('../scripts/sync_version_manifest.js');
@@ -67,8 +68,8 @@ function readPngHeaderInfo(filePath) {
     };
 }
 
-// TEST 1: File structure, VERSION (4.2.0) & Windows .bat CRLF compliance
-registerTest('T1: Cấu trúc dự án v4.2.0, VERSION, CLAUDE.md & chuẩn .bat CRLF', () => {
+// TEST 1: File structure, VERSION (5.0.0) & Windows .bat CRLF compliance
+registerTest('T1: Cấu trúc dự án ScannerRin v5.0.0, VERSION, CLAUDE.md & chuẩn .bat CRLF', () => {
     const requiredFiles = [
         'CLAUDE.md',
         'VERSION',
@@ -86,10 +87,11 @@ registerTest('T1: Cấu trúc dự án v4.2.0, VERSION, CLAUDE.md & chuẩn .bat
         'public/js/ocr-translate.js',
         'public/js/pdf-toolbox.js',
         'public/js/vault-sync.js',
+        'public/js/editor-suite.js',
         'public/js/mobile-native.js',
         'public/js/auto-updater.js',
         'public/js/app.js',
-        'public/icons/logo-scanrinpro.svg',
+        'public/icons/logo-scannerrin.svg',
         'public/icons/apple-touch-icon.png',
         'public/manifest.webmanifest',
         'public/sw.js'
@@ -100,10 +102,10 @@ registerTest('T1: Cấu trúc dự án v4.2.0, VERSION, CLAUDE.md & chuẩn .bat
     }
 
     const ver = fs.readFileSync(path.join(ROOT, 'VERSION'), 'utf8').trim();
-    assert.strictEqual(ver, '4.2.0', 'VERSION must be 4.2.0');
+    assert.strictEqual(ver, '5.0.0', 'VERSION must be 5.0.0');
 
     const appJs = fs.readFileSync(path.join(ROOT, 'public/js/app.js'), 'utf8');
-    assert.ok(appJs.includes("const APP_VERSION = '4.2.0';"), 'app.js APP_VERSION must match 4.2.0');
+    assert.ok(appJs.includes("const APP_VERSION = '5.0.0';"), 'app.js APP_VERSION must match 5.0.0');
 
     const batBuf = fs.readFileSync(path.join(ROOT, 'CHAY_SCANRINPRO_HTTP.bat'));
     const batStr = batBuf.toString('utf8');
@@ -450,12 +452,13 @@ registerTest('T14: Kiểm định Engine Ngoại tuyến 100% (Local public/vend
     assert.ok(html.includes('src="./vendor/heic2any.min.js"'), 'index.html must load local heic2any');
 
     const sw = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
-    assert.ok(sw.includes("CACHE_NAME = 'scanrinpro-v4.2.0'"));
+    assert.ok(sw.includes("CACHE_NAME = 'scannerrin-v5.0.0'"));
     assert.ok(
         sw.includes("'./vendor/jspdf.umd.min.js'") &&
+        sw.includes("'./js/editor-suite.js'") &&
         sw.includes("'./js/mobile-native.js'") &&
         sw.includes("'./js/auto-updater.js'"),
-        'Service Worker must pre-cache vendor + mobile-native.js + auto-updater.js'
+        'Service Worker must pre-cache vendor + editor-suite.js + mobile-native.js + auto-updater.js'
     );
     assert.ok(sw.includes(".endsWith('.apk')"), 'Service Worker must exclude binary .apk from browser cache bloat');
     assert.ok(sw.includes("includes('version.json')"), 'Service Worker must bypass cache for version.json');
@@ -490,14 +493,14 @@ registerTest('T15: Kiểm định Cầu nối MobileNative — Nhận diện chu
 registerTest('T16: Kiểm định Gói Cài đặt iOS (.mobileconfig Apple Plist XML & Quyền Camera/Tệp Xcode Info.plist)', () => {
     const pyCheck = `
 import plistlib, json
-with open("public/downloads/ScanRinPro-iOS.mobileconfig", "rb") as f:
+with open("public/downloads/ScannerRin-iOS.mobileconfig", "rb") as f:
     mc = plistlib.load(f)
 assert mc["PayloadType"] == "Configuration"
-assert mc["PayloadDisplayName"] == "ScanRinPro"
+assert mc["PayloadDisplayName"] == "ScannerRin"
 wc = mc["PayloadContent"][0]
 assert wc["PayloadType"] == "com.apple.webClip.managed"
-assert wc["Label"] == "ScanRinPro"
-assert wc["PayloadDisplayName"] == "ScanRinPro"
+assert wc["Label"] == "ScannerRin"
+assert wc["PayloadDisplayName"] == "ScannerRin"
 assert wc["FullScreen"] is True
 assert wc["Precomposed"] is True
 assert isinstance(wc["Icon"], bytes) and len(wc["Icon"]) > 5000
@@ -505,8 +508,8 @@ assert wc["Icon"][:8] == b"\\x89PNG\\r\\n\\x1a\\n"
 
 with open("ios/App/App/Info.plist", "rb") as f:
     ip = plistlib.load(f)
-assert ip["CFBundleDisplayName"] == "ScanRinPro"
-assert ip["CFBundleShortVersionString"] == "4.2.0"
+assert ip["CFBundleDisplayName"] == "ScannerRin"
+assert ip["CFBundleShortVersionString"] == "5.0.0"
 assert len(ip.get("NSCameraUsageDescription", "")) > 15
 assert len(ip.get("NSPhotoLibraryUsageDescription", "")) > 15
 assert ip.get("UIFileSharingEnabled") is True
@@ -517,16 +520,16 @@ print("IOS_PLIST_OK")
 });
 
 // TEST 17: Real Compiled & Cryptographically Signed Android Release .APK Audit
-registerTest('T17: Kiểm định Gói Cài đặt Android (.APK thực tế, tài nguyên Offline & Chữ ký số v2+v3)', () => {
-    const apkPath = path.join(ROOT, 'public/downloads/ScanRinPro.apk');
-    assert.ok(fs.existsSync(apkPath), 'Missing compiled public/downloads/ScanRinPro.apk');
+registerTest('T17: Kiểm định Gói Cài đặt Android (ScannerRin.apk thực tế, tài nguyên Offline & Chữ ký số v2+v3)', () => {
+    const apkPath = path.join(ROOT, 'public/downloads/ScannerRin.apk');
+    assert.ok(fs.existsSync(apkPath), 'Missing compiled public/downloads/ScannerRin.apk');
     const sizeBytes = fs.statSync(apkPath).size;
     assert.ok(sizeBytes > 2000000, `APK size too small (${sizeBytes} bytes)`);
 
     const pyZipAudit = `
 import zipfile
-with zipfile.ZipFile("public/downloads/ScanRinPro.apk", "r") as zf:
-    assert zf.testzip() is None, "Corrupt ZIP entry inside ScanRinPro.apk"
+with zipfile.ZipFile("public/downloads/ScannerRin.apk", "r") as zf:
+    assert zf.testzip() is None, "Corrupt ZIP entry inside ScannerRin.apk"
     names = set(zf.namelist())
     required = [
         "AndroidManifest.xml",
@@ -535,6 +538,7 @@ with zipfile.ZipFile("public/downloads/ScanRinPro.apk", "r") as zf:
         "assets/public/version.json",
         "assets/public/js/app.js",
         "assets/public/js/vision-ai.js",
+        "assets/public/js/editor-suite.js",
         "assets/public/js/mobile-native.js",
         "assets/public/js/auto-updater.js",
         "assets/public/vendor/jspdf.umd.min.js",
@@ -559,19 +563,20 @@ print("APK_ASSETS_OK")
     }
 });
 
-// TEST 18: Version Manifest Sync (VERSION + CHANGELOG.md -> public/version.json with full 1.0.0 -> 4.2.0 history)
+// TEST 18: Version Manifest Sync (VERSION + CHANGELOG.md -> public/version.json with full 1.0.0 -> 5.0.0 history)
 registerTest('T18: Kiểm định Tệp version.json & Đồng bộ tự động lịch sử đầy đủ từ VERSION + CHANGELOG.md', () => {
     const verFile = fs.readFileSync(path.join(ROOT, 'VERSION'), 'utf8').trim();
     const { manifest } = VersionSync.syncVersionManifest();
     const diskJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/version.json'), 'utf8'));
 
+    assert.strictEqual(diskJson.app, 'ScannerRin', 'public/version.json app must be ScannerRin');
     assert.strictEqual(diskJson.version, verFile, 'public/version.json must match VERSION file');
-    assert.strictEqual(diskJson.versionCode, 420, 'v4.2.0 must map to versionCode 420');
+    assert.strictEqual(diskJson.versionCode, 500, 'v5.0.0 must map to versionCode 500');
     assert.strictEqual(diskJson.version, manifest.version);
-    assert.ok(Array.isArray(diskJson.changelog) && diskJson.changelog.length >= 2, 'Changelog array must contain v4.2.0 items');
-    assert.ok(Array.isArray(diskJson.history) && diskJson.history.length === 6, 'version.json history must cover all 6 versions (1.0.0 -> 4.2.0)');
-    assert.ok(diskJson.apkUrl.endsWith('/downloads/ScanRinPro.apk'), 'Invalid apkUrl in version.json');
-    assert.ok(diskJson.iosProfileUrl.endsWith('/downloads/ScanRinPro-iOS.mobileconfig'), 'Invalid iosProfileUrl in version.json');
+    assert.ok(Array.isArray(diskJson.changelog) && diskJson.changelog.length >= 2, 'Changelog array must contain v5.0.0 items');
+    assert.ok(Array.isArray(diskJson.history) && diskJson.history.length === 7, 'version.json history must cover all 7 versions (1.0.0 -> 5.0.0)');
+    assert.ok(diskJson.apkUrl.endsWith('/downloads/ScannerRin.apk'), 'Invalid apkUrl in version.json');
+    assert.ok(diskJson.iosProfileUrl.endsWith('/downloads/ScannerRin-iOS.mobileconfig'), 'Invalid iosProfileUrl in version.json');
     for (const item of diskJson.changelog) {
         assert.ok(!item.includes('**') && !item.includes('`'), `Changelog item should be clean plain text: ${item}`);
     }
@@ -579,46 +584,46 @@ registerTest('T18: Kiểm định Tệp version.json & Đồng bộ tự động
 
 // TEST 19: In-App Online Auto-Updater Engine (SemVer, Releases API Parser & Update Detection)
 registerTest('T19: Kiểm định Engine AutoUpdater — So sánh SemVer, Phân tích Release API & Phát hiện bản mới', async () => {
-    assert.strictEqual(AutoUpdater.compareSemver('4.2.0', '4.1.0'), 1);
+    assert.strictEqual(AutoUpdater.compareSemver('5.0.0', '4.2.0'), 1);
     assert.strictEqual(AutoUpdater.compareSemver('v4.0.1', '4.0.0'), 1);
-    assert.strictEqual(AutoUpdater.compareSemver('5.0.0', '4.9.9'), 1);
+    assert.strictEqual(AutoUpdater.compareSemver('5.1.0', '5.0.0'), 1);
     assert.strictEqual(AutoUpdater.compareSemver('3.0.0', '4.0.0'), -1);
-    assert.strictEqual(AutoUpdater.compareSemver('4.2.0', 'v4.2.0'), 0);
+    assert.strictEqual(AutoUpdater.compareSemver('5.0.0', 'v5.0.0'), 0);
 
     const parsedRel = AutoUpdater.parseGithubReleaseApiPayload({
-        tag_name: 'v4.3.0',
+        tag_name: 'v5.1.0',
         published_at: '2026-12-25T09:30:00Z',
-        html_url: 'https://github.com/RinPT95/ScanRinPro/releases/tag/v4.3.0',
-        body: '## Phiên bản 4.3.0 (2026-12-25)\n- **Nâng cấp AI:** Tự làm sạch viền giấy siêu tốc.\n- Bổ sung đồng bộ trực tuyến 1 chạm.\n\n## Phiên bản 4.2.0\n- Cũ hơn',
+        html_url: 'https://github.com/RinPT95/ScanRinPro/releases/tag/v5.1.0',
+        body: '## Phiên bản 5.1.0 (2026-12-25)\n- **Nâng cấp AI:** Tự làm sạch viền giấy siêu tốc.\n- Bổ sung đồng bộ trực tuyến 1 chạm.\n\n## Phiên bản 5.0.0\n- Cũ hơn',
         assets: [
             {
-                name: 'ScanRinPro.apk',
-                browser_download_url: 'https://github.com/RinPT95/ScanRinPro/releases/download/v4.3.0/ScanRinPro.apk'
+                name: 'ScannerRin.apk',
+                browser_download_url: 'https://github.com/RinPT95/ScanRinPro/releases/download/v5.1.0/ScannerRin.apk'
             }
         ]
     });
     assert.ok(parsedRel, 'Must parse Releases API payload');
-    assert.strictEqual(parsedRel.version, '4.3.0');
-    assert.strictEqual(parsedRel.versionCode, 430);
+    assert.strictEqual(parsedRel.version, '5.1.0');
+    assert.strictEqual(parsedRel.versionCode, 510);
     assert.strictEqual(parsedRel.releasedAt, '2026-12-25');
     assert.strictEqual(parsedRel.changelog.length, 2, 'Should extract only latest release section bullets');
     assert.strictEqual(parsedRel.changelog[0], 'Nâng cấp AI: Tự làm sạch viền giấy siêu tốc.');
-    assert.ok(parsedRel.apkUrl.includes('/releases/download/v4.3.0/ScanRinPro.apk'));
+    assert.ok(parsedRel.apkUrl.includes('/releases/download/v5.1.0/ScannerRin.apk'));
 
-    const updRes = await AutoUpdater.checkForGithubUpdate('4.2.0', {
+    const updRes = await AutoUpdater.checkForGithubUpdate('5.0.0', {
         mockRemoteManifest: {
-            version: '4.3.0',
+            version: '5.1.0',
             releasedAt: '2026-12-21',
             changelog: ['Bản cập nhật thử nghiệm trực tuyến']
         }
     });
     assert.strictEqual(updRes.ok, true);
     assert.strictEqual(updRes.hasUpdate, true);
-    assert.strictEqual(updRes.latestVersion, '4.3.0');
+    assert.strictEqual(updRes.latestVersion, '5.1.0');
 
-    const sameRes = await AutoUpdater.checkForGithubUpdate('4.2.0', {
+    const sameRes = await AutoUpdater.checkForGithubUpdate('5.0.0', {
         mockRemoteManifest: {
-            version: '4.2.0',
+            version: '5.0.0',
             releasedAt: '2026-12-20',
             changelog: ['Đang là bản mới nhất']
         }
@@ -687,26 +692,26 @@ registerTest('T20: Kiểm định AI 4-Góc v4.1 — Chống bắt nhầm nền 
     assert.strictEqual(resClutter.detected, false, 'Must NOT falsely detect 4 document corners on stone floor + chair without paper');
 });
 
-// TEST 21: Clean External App Name ("ScanRinPro" only) vs Full Version/Copyright in App Info + Fullscreen Camera Studio
-registerTest('T21: Kiểm định Tên App bên ngoài thuần túy "ScanRinPro" (0% v...) & Phiên bản/Bản quyền trong Thông tin + Camera Full màn', () => {
+// TEST 21: Clean External App Name ("ScannerRin" only) vs Full Version/Copyright in App Info + Fullscreen Camera Studio
+registerTest('T21: Kiểm định Tên App bên ngoài thuần túy "ScannerRin" (0% v...) & Phiên bản/Bản quyền trong Thông tin + Camera Full màn', () => {
     const html = fs.readFileSync(path.join(ROOT, 'public/index.html'), 'utf8');
     const css = fs.readFileSync(path.join(ROOT, 'public/css/liquidglass.css'), 'utf8');
     const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/manifest.webmanifest'), 'utf8'));
     const androidStrings = fs.readFileSync(path.join(ROOT, 'android/app/src/main/res/values/strings.xml'), 'utf8');
 
-    // 1. External app names MUST be strictly "ScanRinPro" with 0% "v4." / "v..." suffixes
+    // 1. External app names MUST be strictly "ScannerRin" with 0% "v5." / "v..." suffixes
     const titleMatch = html.match(/<title>([^<]+)<\/title>/i);
-    assert.ok(titleMatch && titleMatch[1].trim() === 'ScanRinPro', `<title> must be strictly "ScanRinPro", got "${titleMatch?.[1]}"`);
-    assert.strictEqual(manifest.name, 'ScanRinPro', 'manifest.name must be strictly "ScanRinPro"');
-    assert.strictEqual(manifest.short_name, 'ScanRinPro', 'manifest.short_name must be strictly "ScanRinPro"');
-    assert.ok(androidStrings.includes('<string name="app_name">ScanRinPro</string>'), 'Android app_name must be ScanRinPro');
+    assert.ok(titleMatch && titleMatch[1].trim() === 'ScannerRin', `<title> must be strictly "ScannerRin", got "${titleMatch?.[1]}"`);
+    assert.strictEqual(manifest.name, 'ScannerRin', 'manifest.name must be strictly "ScannerRin"');
+    assert.strictEqual(manifest.short_name, 'ScannerRin', 'manifest.short_name must be strictly "ScannerRin"');
+    assert.ok(androidStrings.includes('<string name="app_name">ScannerRin</string>'), 'Android app_name must be ScannerRin');
 
     const h1Match = html.match(/<div class="brand-titles">\s*<h1>([\s\S]*?)<\/h1>/i);
-    assert.ok(h1Match && h1Match[1].trim() === 'ScanRinPro', `Main header <h1> must be strictly "ScanRinPro", got "${h1Match?.[1]}"`);
-    assert.ok(!/\bv4\.\d+/i.test(html.match(/<footer[\s\S]*?<\/footer>/i)?.[0] || ''), 'Outer footer must not show v4.x version tag');
+    assert.ok(h1Match && h1Match[1].trim() === 'ScannerRin', `Main header <h1> must be strictly "ScannerRin", got "${h1Match?.[1]}"`);
+    assert.ok(!/\bv[45]\.\d+/i.test(html.match(/<footer[\s\S]*?<\/footer>/i)?.[0] || ''), 'Outer footer must not show v5.x version tag');
 
-    // 2. Inside App Info modal (#updateAppModal): must display exact version (4.2.0) & full Copyright
-    assert.ok(html.includes('id="aboutVersionBadge"') && html.includes('Phiên bản 4.2.0'), 'App Info modal must display Phiên bản 4.2.0');
+    // 2. Inside App Info modal (#updateAppModal): must display exact version (5.0.0) & full Copyright
+    assert.ok(html.includes('id="aboutVersionBadge"') && html.includes('Phiên bản 5.0.0'), 'App Info modal must display Phiên bản 5.0.0');
     assert.ok(
         html.includes('id="aboutCopyrightText"') &&
         html.includes('Tiến Phạm') &&
@@ -891,13 +896,13 @@ registerTest('T23: Kiểm định AI Tự Nhận Diện Mặt Trước (Ảnh đ
     assert.strictEqual(cls180.needsRotate180, true, 'Upside-down CCCD must flag needsRotate180 = true');
 });
 
-// TEST 24: v4.2 UI Audit — 0% Visible "GitHub" Text, Clear "Quét & Ghép" / "Ghép 2 Mặt & CCCD" Labels, Liquid Glass Logo & Full 1.0.0->4.2.0 Concise History
-registerTest('T24: Kiểm định Giao diện v4.2 — 0% chữ "GitHub" hiển thị, Nhãn "Quét & Ghép" / "Ghép 2 Mặt & CCCD" & Đủ lịch sử 1.0.0 → 4.2.0', () => {
+// TEST 24: v5.0 UI Audit — 0% Visible "GitHub" Text, Clear "Quét & Ghép" / "Ghép 2 Mặt & CCCD" Labels, ScannerRin Logo & Full 1.0.0->5.0.0 Concise History
+registerTest('T24: Kiểm định Giao diện v5.0 — 0% chữ "GitHub" hiển thị, Nhãn rõ ràng, Logo ScannerRin & Đủ lịch sử 1.0.0 → 5.0.0', () => {
     const html = fs.readFileSync(path.join(ROOT, 'public/index.html'), 'utf8');
     const appJs = fs.readFileSync(path.join(ROOT, 'public/js/app.js'), 'utf8');
     const changelogMd = fs.readFileSync(path.join(ROOT, 'CHANGELOG.md'), 'utf8');
     const verJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/version.json'), 'utf8'));
-    const logoSvg = fs.readFileSync(path.join(ROOT, 'public/icons/logo-scanrinpro.svg'), 'utf8');
+    const logoSvg = fs.readFileSync(path.join(ROOT, 'public/icons/logo-scannerrin.svg'), 'utf8');
 
     // 1. Extract all visible text & title/placeholder/aria-label attributes in index.html -> MUST contain 0% "GitHub"
     const attrMatches = Array.from(html.matchAll(/\b(?:title|placeholder|aria-label)="([^"]*)"/gi)).map(m => m[1]);
@@ -917,18 +922,18 @@ registerTest('T24: Kiểm định Giao diện v4.2 — 0% chữ "GitHub" hiển 
         }
         assert.ok(h.items.length >= 1 && h.items.length <= 3, `version.json history[${h.version}] must be concise (1-3 items)`);
     }
-    const expectedVersions = ['4.2.0', '4.1.0', '4.0.0', '3.0.0', '2.0.0', '1.0.0'];
+    const expectedVersions = ['5.0.0', '4.2.0', '4.1.0', '4.0.0', '3.0.0', '2.0.0', '1.0.0'];
     assert.deepStrictEqual(
         verJson.history.map(h => h.version),
         expectedVersions,
-        'version.json history must include every version from 1.0.0 to 4.2.0'
+        'version.json history must include every version from 1.0.0 to 5.0.0'
     );
 
-    const sec11d = appJs.slice(appJs.indexOf('11D. APP INFO'), appJs.indexOf('12. KEYBOARD SHORTCUTS'));
+    const sec11d = appJs.slice(appJs.indexOf('11D. APP INFO'), appJs.indexOf('11E. SCANNERRIN v5.0'));
     const uiCalls = Array.from(sec11d.matchAll(/(?:showToast|setStatus|textContent\s*=)\s*\(?[`'"]([^`'"]+)[`'"]/g)).map(m => m[1]);
     assert.ok(!uiCalls.some(s => /github/i.test(s)), `Section 11D UI messages must NOT display "GitHub": ${uiCalls.filter(s => /github/i.test(s))}`);
 
-    // 3. Clear mode labels & default clear_natural filter & new rounded Liquid Glass Dual-Sheet SVG logo
+    // 3. Clear mode labels & default clear_natural filter & dedicated Prismatic Pocket-Scanner SVG logo
     assert.ok(html.includes('Quét &amp; Ghép Tài Liệu A4') && html.includes('Quét, Ghép &amp; Xử Lý PDF'), 'Mode 1 must clearly indicate Scan & Merge');
     assert.ok(html.includes('Ghép 2 Mặt &amp; CCCD'), 'Mode 2 must clearly indicate 2-Sided & CCCD Merge');
     const selectedFilters = Array.from(html.matchAll(/<option value="([^"]+)" selected>/g)).map(m => m[1]);
@@ -936,12 +941,227 @@ registerTest('T24: Kiểm định Giao diện v4.2 — 0% chữ "GitHub" hiển 
         selectedFilters.filter(v => v === 'clear_natural').length === 4,
         `All 4 background filter dropdowns must default to clear_natural, got ${JSON.stringify(selectedFilters)}`
     );
-    assert.ok(logoSvg.includes('rx="30"') && logoSvg.includes('frontSheetGrad') && html.includes('./icons/logo-scanrinpro.svg'), 'New rounded Liquid Glass SVG logo must be active');
+    assert.ok(logoSvg.includes('srGlassPocket') && html.includes('./icons/logo-scannerrin.svg'), 'Dedicated ScannerRin Prismatic SVG logo must be active');
+});
+
+// TEST 25: EditorSuite Optical Highlighter (Multiply-Tint preserving 100% sharp black text ink)
+registerTest('T25: Kiểm định EditorSuite Điểm Nổi Bật (Tô Sáng Dạ Quang) — Giữ đậm sắc nét 100% nét chữ đen trên nền màu', () => {
+    const W = 80, H = 40;
+    const buf = new Uint8ClampedArray(W * H * 4);
+    for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+            const i = (y * W + x) * 4;
+            const isInk = (y >= 18 && y <= 21 && x >= 15 && x <= 65);
+            const v = isInk ? 24 : 250;
+            buf[i] = v; buf[i + 1] = v; buf[i + 2] = v; buf[i + 3] = 255;
+        }
+    }
+
+    EditorSuite.applyHighlightRectBuffer(buf, W, H, { x0: 10, y0: 10, x1: 70, y1: 30 }, 'yellow');
+
+    // Outside ROI remains untouched pure paper (250, 250, 250)
+    const outIdx = (4 * W + 4) * 4;
+    assert.strictEqual(buf[outIdx], 250);
+    assert.strictEqual(buf[outIdx + 2], 250);
+
+    // Highlighted paper turns warm vivid yellow (high R & G, significantly reduced B)
+    const hlPaperIdx = (13 * W + 30) * 4;
+    assert.ok(buf[hlPaperIdx] >= 240 && buf[hlPaperIdx + 1] >= 220, 'Highlighted paper R/G must stay bright');
+    assert.ok(buf[hlPaperIdx + 2] <= 175, `Highlighted yellow paper Blue channel must drop <=175, got ${buf[hlPaperIdx + 2]}`);
+
+    // Black ink inside highlighted region stays dark and sharp (<= 26), NEVER washed out by opaque overlay!
+    const hlInkIdx = (19 * W + 30) * 4;
+    assert.ok(buf[hlInkIdx] <= 26 && buf[hlInkIdx + 1] <= 26 && buf[hlInkIdx + 2] <= 26, 'Black text ink under highlighter must stay crisp <= 26');
+});
+
+// TEST 26: EditorSuite Privacy Blur (Mosaic & Gaussian) and Hide / Redaction (AI Paper-Match & Black Bar)
+registerTest('T26: Kiểm định EditorSuite Làm Mờ Bảo Mật (Mosaic / Blur) & Ẩn Chi Tiết (Hòa nền giấy AI / Thanh che đen)', () => {
+    const W = 90, H = 50;
+    const makeDocWithSecret = () => {
+        const b = new Uint8ClampedArray(W * H * 4);
+        for (let y = 0; y < H; y++) {
+            for (let x = 0; x < W; x++) {
+                const i = (y * W + x) * 4;
+                // Alternating high-contrast vertical bars simulating sensitive ID digits inside (25..65, 15..35)
+                const isSecretInk = (x >= 25 && x < 65 && y >= 15 && y < 35 && (x % 4 < 2));
+                if (isSecretInk) {
+                    b[i] = 20; b[i + 1] = 22; b[i + 2] = 24;
+                } else {
+                    // Warm cream paper (238, 234, 224)
+                    b[i] = 238; b[i + 1] = 234; b[i + 2] = 224;
+                }
+                b[i + 3] = 255;
+            }
+        }
+        return b;
+    };
+
+    // 1. Mosaic pixelation uniformizes 10x10 blocks so adjacent pixels inside block are identical
+    const mosaicBuf = makeDocWithSecret();
+    EditorSuite.applyPrivacyBlurRectBuffer(mosaicBuf, W, H, { x0: 24, y0: 14, x1: 66, y1: 36 }, 'mosaic', 10);
+    const m0 = (16 * W + 26) * 4;
+    const m1 = (16 * W + 28) * 4;
+    assert.strictEqual(mosaicBuf[m0], mosaicBuf[m1], 'Mosaic block pixels must be uniformized');
+    assert.ok(mosaicBuf[m0] > 60 && mosaicBuf[m0] < 215, 'Mosaic block must blend dark digits and paper');
+
+    // 2. Auto Paper-Match Hide seamlessly replaces secret digits with surrounding warm cream paper
+    const hidePaperBuf = makeDocWithSecret();
+    EditorSuite.applyHideRedactRectBuffer(hidePaperBuf, W, H, { x0: 24, y0: 14, x1: 66, y1: 36 }, 'paper_auto');
+    const hp = (22 * W + 40) * 4;
+    assert.ok(
+        Math.abs(hidePaperBuf[hp] - 238) <= 6 &&
+        Math.abs(hidePaperBuf[hp + 1] - 234) <= 6 &&
+        Math.abs(hidePaperBuf[hp + 2] - 224) <= 6,
+        `AI Paper-Match Hide must match surrounding warm paper (238,234,224), got (${hidePaperBuf[hp]},${hidePaperBuf[hp + 1]},${hidePaperBuf[hp + 2]})`
+    );
+
+    // 3. Legal Black Redaction covers region with solid deep obsidian charcoal (17, 24, 39)
+    const hideBlackBuf = makeDocWithSecret();
+    EditorSuite.applyHideRedactRectBuffer(hideBlackBuf, W, H, { x0: 24, y0: 14, x1: 66, y1: 36 }, 'black_redact');
+    const hb = (22 * W + 40) * 4;
+    assert.ok(hideBlackBuf[hb] <= 20 && hideBlackBuf[hb + 1] <= 26 && hideBlackBuf[hb + 2] <= 42, 'Black redaction bar must cover digits completely');
+});
+
+// TEST 27: EditorSuite Salted SHA-256 App Passcode Lock (FIPS 180-4 NIST Vector & Constant-Time Verify)
+registerTest('T27: Kiểm định Khóa Ứng Dụng Mã Hóa SHA-256 Có Muối (Salted SHA-256 NIST Vector & Chống Đoán Mã)', () => {
+    // Official NIST FIPS 180-4 SHA-256 test vector for "abc"
+    assert.strictEqual(
+        EditorSuite.sha256Hex('abc'),
+        'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
+        'SHA-256 implementation must match NIST FIPS 180-4 vector'
+    );
+    assert.throws(() => EditorSuite.createPasscodeRecord('123'), /tối thiểu 4/, 'Must reject passcodes shorter than 4 chars');
+
+    const rec = EditorSuite.createPasscodeRecord('258099');
+    assert.ok(rec.salt.length >= 8 && rec.hash.length === 64, 'Must generate salt and 64-hex SHA-256 digest');
+    assert.strictEqual(EditorSuite.verifyPasscodeRecord('258099', rec.salt, rec.hash), true, 'Correct passcode must verify true');
+    assert.strictEqual(EditorSuite.verifyPasscodeRecord('258098', rec.salt, rec.hash), false, 'Wrong passcode must verify false');
+});
+
+// TEST 28: VaultSync Smart Trash (30-Day Soft Delete, 1-Tap Restore & Empty Trash)
+registerTest('T28: Kiểm định Thùng Rác Thông Minh (Đã Xóa Gần Đây 30 Ngày, Khôi Phục 1-Chạm & Dọn Sạch)', async () => {
+    await VaultSync.clearAllVaultData();
+
+    const docA = await VaultSync.saveDocumentToVault({
+        title: 'Hop dong Thung rac Test A',
+        folder: 'contracts',
+        pages: [{ name: 'Trang 1', dataUrl: 'data:image/jpeg;base64,AA==', ocrText: 'Noi dung A' }]
+    });
+    const docB = await VaultSync.saveDocumentToVault({
+        title: 'Hoa don giu nguyen Test B',
+        folder: 'invoices',
+        pages: [{ name: 'Trang 1', dataUrl: 'data:image/jpeg;base64,AA==', ocrText: 'Noi dung B' }]
+    });
+
+    // Move docA to Smart Trash -> hidden from active list, visible in trash with 30 days remaining
+    await VaultSync.moveDocumentToTrash(docA.docId);
+    let activeList = await VaultSync.listVaultDocuments('all', '');
+    let trashList = await VaultSync.listTrashDocuments();
+    assert.strictEqual(activeList.length, 1, 'Active vault should only show non-deleted documents');
+    assert.strictEqual(activeList[0].docId, docB.docId);
+    assert.strictEqual(trashList.length, 1, 'Smart Trash must list soft-deleted document');
+    assert.strictEqual(trashList[0].docId, docA.docId);
+    assert.ok(trashList[0].daysRemaining >= 29 && trashList[0].daysRemaining <= 30, 'Trash retention must be 30 days');
+
+    // Restore docA -> back in active list, trash becomes empty
+    await VaultSync.restoreDocumentFromTrash(docA.docId);
+    activeList = await VaultSync.listVaultDocuments('all', '');
+    trashList = await VaultSync.listTrashDocuments();
+    assert.strictEqual(activeList.length, 2, 'Restored document must reappear in active vault');
+    assert.strictEqual(trashList.length, 0, 'Smart Trash must be empty after restore');
+
+    // Move docA to trash again & empty trash -> permanently removes only trashed docs, preserving docB
+    await VaultSync.moveDocumentToTrash(docA.docId);
+    const purgedCount = await VaultSync.emptySmartTrash();
+    assert.strictEqual(purgedCount, 1);
+    const stats = await VaultSync.getVaultStorageStats();
+    assert.strictEqual(stats.activeCount, 1);
+    assert.strictEqual(stats.trashCount, 0);
+    await VaultSync.clearAllVaultData();
+});
+
+// TEST 29: RinPDF Pro Standards Audit (3-Band Smart Compression, KB/MB Formatter, Zero #000000 CSS & Transparent Squircle Icon Corners)
+registerTest('T29: Kiểm định Chuẩn RinPDF Pro — Nén PDF 3 Mức (5-10% / 20-30% / 40-60%), 0% #000000 CSS & Bo góc Icon trong suốt', () => {
+    // 1. RinPDF 3-Band Compression Presets & File Size Formatter
+    assert.ok(PdfToolbox.RINPDF_COMPRESS_PRESETS, 'Missing RINPDF_COMPRESS_PRESETS');
+    assert.ok(PdfToolbox.RINPDF_COMPRESS_PRESETS.low.jpegQuality > PdfToolbox.RINPDF_COMPRESS_PRESETS.balanced.jpegQuality);
+    assert.ok(PdfToolbox.RINPDF_COMPRESS_PRESETS.balanced.jpegQuality > PdfToolbox.RINPDF_COMPRESS_PRESETS.compact.jpegQuality);
+    assert.strictEqual(PdfToolbox.formatFileSizeAuto(512000), '500.0 KB');
+    assert.strictEqual(PdfToolbox.formatFileSizeAuto(2 * 1024 * 1024), '2.00 MB');
+
+    // 2. Strict Zero #000000 in liquidglass.css
+    const css = fs.readFileSync(path.join(ROOT, 'public/css/liquidglass.css'), 'utf8');
+    assert.ok(!/#000000\b|#000\b/i.test(css), 'liquidglass.css must contain 0% pure black #000000 / #000');
+
+    // 3. Outer 4 corners of public/icons/icon-512.png must be pure transparent RGBA (0, 0, 0, 0) per RinPDF icon discipline
+    const pyCornerCheck = `
+from PIL import Image
+im = Image.open("public/icons/icon-512.png").convert("RGBA")
+w, h = im.size
+assert (w, h) == (512, 512)
+for pt in [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1), (10, 10), (w - 11, h - 11)]:
+    assert im.getpixel(pt) == (0, 0, 0, 0), f"Non-transparent outer squircle corner at {pt}: {im.getpixel(pt)}"
+print("ICON_CORNERS_RGBA_ZERO_OK")
+`;
+    const out = execFileSync('python3', ['-c', pyCornerCheck], { cwd: ROOT, encoding: 'utf8' });
+    assert.ok(out.includes('ICON_CORNERS_RGBA_ZERO_OK'));
+});
+
+// TEST 30: ScannerRin v5.0 Full UI & Feature Contract (IMG_5743 -> IMG_5751, 100% Unlocked, Zero Paywalls)
+registerTest('T30: Kiểm định Hợp đồng Giao diện & Full Tính năng ScannerRin v5.0 (Các tài liệu • Hành động 3 Tab • Camera 5 Chế độ • Cài đặt)', () => {
+    const html = fs.readFileSync(path.join(ROOT, 'public/index.html'), 'utf8');
+
+    const requiredViewsAndModals = [
+        'id="viewDocsHub"',
+        'id="viewStudioWorkspace"',
+        'id="viewActionsHub"',
+        'id="actionsPaneScan"',
+        'id="actionsPaneEdit"',
+        'id="actionsPaneShare"',
+        'id="camModeCarousel"',
+        'id="camIdSidePill"',
+        'id="camAutoManualGroup"',
+        'id="annotateModal"',
+        'id="settingsModal"',
+        'id="appLockOverlay"'
+    ];
+    for (const token of requiredViewsAndModals) {
+        assert.ok(html.includes(token), `index.html missing v5.0 UI section: ${token}`);
+    }
+
+    const requiredFeatureLabels = [
+        'Các tài liệu',
+        'Hành động',
+        'Quét tài liệu',
+        'Nhập tài liệu',
+        'Thẻ căn cước',
+        'Hộ chiếu',
+        '+10 trang',
+        'Trích xuất văn bản',
+        'Điểm nổi bật',
+        'Làm mờ',
+        'Ẩn chi tiết',
+        'Văn bản',
+        'Xóa hình mờ',
+        'Chuyển đổi sang PDF',
+        'Chuyển đổi sang JPG',
+        'Thêm mật khẩu',
+        'E-mail',
+        'Khóa Ứng dụng',
+        'Xác thực sinh trắc học',
+        'Thùng rác thông minh'
+    ];
+    for (const label of requiredFeatureLabels) {
+        assert.ok(html.includes(label), `index.html missing required feature label: "${label}"`);
+    }
+
+    // Verify 100% Full Unlocked — ZERO paywall / subscription / trial strings
+    assert.ok(!/dùng thử|nâng cấp pro|mua gói|trả phí|vip crown/i.test(html), 'App must be 100% unlocked with zero trial/paywall prompts');
 });
 
 (async function runAll() {
     console.log('====================================================================');
-    console.log('  SCANRINPRO v4.2.0 — MOBILE APP & AI STUDIO SELF-TEST (--selftest)');
+    console.log('  SCANNERRIN v5.0.0 — MOBILE APP & AI STUDIO SELF-TEST (--selftest)');
     console.log('====================================================================');
 
     let passed = 0;
