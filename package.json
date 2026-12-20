@@ -1,6 +1,6 @@
 {
   "name": "scannerrin-mobile",
-  "version": "5.1.0",
+  "version": "5.2.0",
   "description": "ScannerRin — Ứng dụng Quét Tài Liệu AI, Biên Tập Bảo Mật, OCR 41 Ngôn Ngữ & Xử Lý PDF Offline",
   "private": true,
   "scripts": {
