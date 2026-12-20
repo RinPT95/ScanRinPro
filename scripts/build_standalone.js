@@ -33,6 +33,7 @@ function buildSingleFileBundle() {
     const icon192Uri = 'data:image/png;base64,' + icon192Buf.toString('base64');
 
     html = html.replace(/href="\.\/icons\/logo-scanrinpro\.svg"/g, `href="${logoDataUri}"`);
+    html = html.replace(/src="\.\/icons\/logo-scanrinpro\.svg"/g, `src="${logoDataUri}"`);
     html = html.replace(/href="\.\/icons\/icon-192\.png"/g, `href="${icon192Uri}"`);
     html = html.replace(/src="\.\/icons\/icon-192\.png"/g, `src="${icon192Uri}"`);
     html = html.replace(/href="\.\/icons\/apple-touch-icon\.png"/g, `href="${icon192Uri}"`);

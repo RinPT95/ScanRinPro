@@ -67,8 +67,8 @@ function readPngHeaderInfo(filePath) {
     };
 }
 
-// TEST 1: File structure, VERSION (4.1.0) & Windows .bat CRLF compliance
-registerTest('T1: Cấu trúc dự án v4.1.0, VERSION, CLAUDE.md & chuẩn .bat CRLF', () => {
+// TEST 1: File structure, VERSION (4.2.0) & Windows .bat CRLF compliance
+registerTest('T1: Cấu trúc dự án v4.2.0, VERSION, CLAUDE.md & chuẩn .bat CRLF', () => {
     const requiredFiles = [
         'CLAUDE.md',
         'VERSION',
@@ -100,10 +100,10 @@ registerTest('T1: Cấu trúc dự án v4.1.0, VERSION, CLAUDE.md & chuẩn .bat
     }
 
     const ver = fs.readFileSync(path.join(ROOT, 'VERSION'), 'utf8').trim();
-    assert.strictEqual(ver, '4.1.0', 'VERSION must be 4.1.0');
+    assert.strictEqual(ver, '4.2.0', 'VERSION must be 4.2.0');
 
     const appJs = fs.readFileSync(path.join(ROOT, 'public/js/app.js'), 'utf8');
-    assert.ok(appJs.includes("const APP_VERSION = '4.1.0';"), 'app.js APP_VERSION must match 4.1.0');
+    assert.ok(appJs.includes("const APP_VERSION = '4.2.0';"), 'app.js APP_VERSION must match 4.2.0');
 
     const batBuf = fs.readFileSync(path.join(ROOT, 'CHAY_SCANRINPRO_HTTP.bat'));
     const batStr = batBuf.toString('utf8');
@@ -450,7 +450,7 @@ registerTest('T14: Kiểm định Engine Ngoại tuyến 100% (Local public/vend
     assert.ok(html.includes('src="./vendor/heic2any.min.js"'), 'index.html must load local heic2any');
 
     const sw = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
-    assert.ok(sw.includes("CACHE_NAME = 'scanrinpro-v4.1.0'"));
+    assert.ok(sw.includes("CACHE_NAME = 'scanrinpro-v4.2.0'"));
     assert.ok(
         sw.includes("'./vendor/jspdf.umd.min.js'") &&
         sw.includes("'./js/mobile-native.js'") &&
@@ -506,7 +506,7 @@ assert wc["Icon"][:8] == b"\\x89PNG\\r\\n\\x1a\\n"
 with open("ios/App/App/Info.plist", "rb") as f:
     ip = plistlib.load(f)
 assert ip["CFBundleDisplayName"] == "ScanRinPro"
-assert ip["CFBundleShortVersionString"] == "4.1.0"
+assert ip["CFBundleShortVersionString"] == "4.2.0"
 assert len(ip.get("NSCameraUsageDescription", "")) > 15
 assert len(ip.get("NSPhotoLibraryUsageDescription", "")) > 15
 assert ip.get("UIFileSharingEnabled") is True
@@ -559,16 +559,17 @@ print("APK_ASSETS_OK")
     }
 });
 
-// TEST 18: GitHub Version Manifest Sync (VERSION + CHANGELOG.md -> public/version.json)
-registerTest('T18: Kiểm định Tệp version.json & Đồng bộ tự động từ VERSION + CHANGELOG.md', () => {
+// TEST 18: Version Manifest Sync (VERSION + CHANGELOG.md -> public/version.json with full 1.0.0 -> 4.2.0 history)
+registerTest('T18: Kiểm định Tệp version.json & Đồng bộ tự động lịch sử đầy đủ từ VERSION + CHANGELOG.md', () => {
     const verFile = fs.readFileSync(path.join(ROOT, 'VERSION'), 'utf8').trim();
     const { manifest } = VersionSync.syncVersionManifest();
     const diskJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/version.json'), 'utf8'));
 
     assert.strictEqual(diskJson.version, verFile, 'public/version.json must match VERSION file');
-    assert.strictEqual(diskJson.versionCode, 410, 'v4.1.0 must map to versionCode 410');
+    assert.strictEqual(diskJson.versionCode, 420, 'v4.2.0 must map to versionCode 420');
     assert.strictEqual(diskJson.version, manifest.version);
-    assert.ok(Array.isArray(diskJson.changelog) && diskJson.changelog.length >= 3, 'Changelog array must contain v4.1.0 items');
+    assert.ok(Array.isArray(diskJson.changelog) && diskJson.changelog.length >= 2, 'Changelog array must contain v4.2.0 items');
+    assert.ok(Array.isArray(diskJson.history) && diskJson.history.length === 6, 'version.json history must cover all 6 versions (1.0.0 -> 4.2.0)');
     assert.ok(diskJson.apkUrl.endsWith('/downloads/ScanRinPro.apk'), 'Invalid apkUrl in version.json');
     assert.ok(diskJson.iosProfileUrl.endsWith('/downloads/ScanRinPro-iOS.mobileconfig'), 'Invalid iosProfileUrl in version.json');
     for (const item of diskJson.changelog) {
@@ -576,48 +577,48 @@ registerTest('T18: Kiểm định Tệp version.json & Đồng bộ tự động
     }
 });
 
-// TEST 19: In-App GitHub Auto-Updater Engine (SemVer, GitHub Releases API Parser & Update Detection)
-registerTest('T19: Kiểm định Engine AutoUpdater — So sánh SemVer, Phân tích GitHub Release API & Phát hiện bản mới', async () => {
-    assert.strictEqual(AutoUpdater.compareSemver('4.1.0', '4.0.0'), 1);
+// TEST 19: In-App Online Auto-Updater Engine (SemVer, Releases API Parser & Update Detection)
+registerTest('T19: Kiểm định Engine AutoUpdater — So sánh SemVer, Phân tích Release API & Phát hiện bản mới', async () => {
+    assert.strictEqual(AutoUpdater.compareSemver('4.2.0', '4.1.0'), 1);
     assert.strictEqual(AutoUpdater.compareSemver('v4.0.1', '4.0.0'), 1);
     assert.strictEqual(AutoUpdater.compareSemver('5.0.0', '4.9.9'), 1);
     assert.strictEqual(AutoUpdater.compareSemver('3.0.0', '4.0.0'), -1);
-    assert.strictEqual(AutoUpdater.compareSemver('4.1.0', 'v4.1.0'), 0);
+    assert.strictEqual(AutoUpdater.compareSemver('4.2.0', 'v4.2.0'), 0);
 
     const parsedRel = AutoUpdater.parseGithubReleaseApiPayload({
-        tag_name: 'v4.2.0',
+        tag_name: 'v4.3.0',
         published_at: '2026-12-25T09:30:00Z',
-        html_url: 'https://github.com/RinPT95/ScanRinPro/releases/tag/v4.2.0',
-        body: '## Phiên bản 4.2.0 (2026-12-25)\n- **Nâng cấp AI:** Tự làm sạch viền giấy siêu tốc.\n- Bổ sung đồng bộ `GitHub` 1 chạm.\n\n## Phiên bản 4.1.0\n- Cũ hơn',
+        html_url: 'https://github.com/RinPT95/ScanRinPro/releases/tag/v4.3.0',
+        body: '## Phiên bản 4.3.0 (2026-12-25)\n- **Nâng cấp AI:** Tự làm sạch viền giấy siêu tốc.\n- Bổ sung đồng bộ trực tuyến 1 chạm.\n\n## Phiên bản 4.2.0\n- Cũ hơn',
         assets: [
             {
                 name: 'ScanRinPro.apk',
-                browser_download_url: 'https://github.com/RinPT95/ScanRinPro/releases/download/v4.2.0/ScanRinPro.apk'
+                browser_download_url: 'https://github.com/RinPT95/ScanRinPro/releases/download/v4.3.0/ScanRinPro.apk'
             }
         ]
     });
-    assert.ok(parsedRel, 'Must parse GitHub Releases API payload');
-    assert.strictEqual(parsedRel.version, '4.2.0');
-    assert.strictEqual(parsedRel.versionCode, 420);
+    assert.ok(parsedRel, 'Must parse Releases API payload');
+    assert.strictEqual(parsedRel.version, '4.3.0');
+    assert.strictEqual(parsedRel.versionCode, 430);
     assert.strictEqual(parsedRel.releasedAt, '2026-12-25');
     assert.strictEqual(parsedRel.changelog.length, 2, 'Should extract only latest release section bullets');
     assert.strictEqual(parsedRel.changelog[0], 'Nâng cấp AI: Tự làm sạch viền giấy siêu tốc.');
-    assert.ok(parsedRel.apkUrl.includes('/releases/download/v4.2.0/ScanRinPro.apk'));
+    assert.ok(parsedRel.apkUrl.includes('/releases/download/v4.3.0/ScanRinPro.apk'));
 
-    const updRes = await AutoUpdater.checkForGithubUpdate('4.1.0', {
+    const updRes = await AutoUpdater.checkForGithubUpdate('4.2.0', {
         mockRemoteManifest: {
-            version: '4.2.0',
+            version: '4.3.0',
             releasedAt: '2026-12-21',
-            changelog: ['Bản cập nhật thử nghiệm từ GitHub']
+            changelog: ['Bản cập nhật thử nghiệm trực tuyến']
         }
     });
     assert.strictEqual(updRes.ok, true);
     assert.strictEqual(updRes.hasUpdate, true);
-    assert.strictEqual(updRes.latestVersion, '4.2.0');
+    assert.strictEqual(updRes.latestVersion, '4.3.0');
 
-    const sameRes = await AutoUpdater.checkForGithubUpdate('4.1.0', {
+    const sameRes = await AutoUpdater.checkForGithubUpdate('4.2.0', {
         mockRemoteManifest: {
-            version: '4.1.0',
+            version: '4.2.0',
             releasedAt: '2026-12-20',
             changelog: ['Đang là bản mới nhất']
         }
@@ -704,8 +705,8 @@ registerTest('T21: Kiểm định Tên App bên ngoài thuần túy "ScanRinPro"
     assert.ok(h1Match && h1Match[1].trim() === 'ScanRinPro', `Main header <h1> must be strictly "ScanRinPro", got "${h1Match?.[1]}"`);
     assert.ok(!/\bv4\.\d+/i.test(html.match(/<footer[\s\S]*?<\/footer>/i)?.[0] || ''), 'Outer footer must not show v4.x version tag');
 
-    // 2. Inside App Info modal (#updateAppModal): must display exact version (4.1.0) & full Copyright
-    assert.ok(html.includes('id="aboutVersionBadge"') && html.includes('Phiên bản 4.1.0'), 'App Info modal must display Phiên bản 4.1.0');
+    // 2. Inside App Info modal (#updateAppModal): must display exact version (4.2.0) & full Copyright
+    assert.ok(html.includes('id="aboutVersionBadge"') && html.includes('Phiên bản 4.2.0'), 'App Info modal must display Phiên bản 4.2.0');
     assert.ok(
         html.includes('id="aboutCopyrightText"') &&
         html.includes('Tiến Phạm') &&
@@ -719,9 +720,228 @@ registerTest('T21: Kiểm định Tên App bên ngoài thuần túy "ScanRinPro"
     assert.ok(css.includes('width: 100vw;') && css.includes('height: 100dvh;'), 'Full-screen camera CSS must span 100vw x 100dvh');
 });
 
+// TEST 22: v4.2 Natural Crisp Scan Enhancement (clear_natural) — Gentle Brightening, Zero Glare, Crisp Fine Strokes
+registerTest('T22: Kiểm định Chất lượng Quét Rõ Nét Tự Nhiên (clear_natural) — Sáng nhẹ không chói lóa, giữ đậm nét chữ mảnh', () => {
+    const W = 280, H = 320;
+    const buf = new Uint8ClampedArray(W * H * 4);
+    for (let y = 0; y < H; y++) {
+        // Indoor lighting paper: 198 top -> 174 bottom
+        const paper = Math.round(198 - (y / H) * 24);
+        for (let x = 0; x < W; x++) {
+            const i = (y * W + x) * 4;
+            if (y >= 90 && y <= 94 && x >= 40 && x <= 240) {
+                // Core dark ink stroke
+                buf[i] = 48; buf[i + 1] = 48; buf[i + 2] = 50;
+            } else if (y === 160 && x >= 40 && x <= 240) {
+                // Fine 1px anti-aliased gray Vietnamese diacritic stroke (inkRatio ~ 0.72)
+                buf[i] = 132; buf[i + 1] = 132; buf[i + 2] = 134;
+            } else {
+                buf[i] = paper; buf[i + 1] = paper; buf[i + 2] = paper;
+            }
+            buf[i + 3] = 255;
+        }
+    }
+
+    const outClear = VisionAI.flattenAndEnhanceBuffer(buf, W, H).data; // default = clear_natural
+    const outWhite = VisionAI.flattenAndEnhanceBuffer(buf, W, H, { bgMode: 'white_bg' }).data;
+
+    const topPaperClear = outClear[(30 * W + 140) * 4];
+    const botPaperClear = outClear[(280 * W + 140) * 4];
+    const coreInkClear = outClear[(92 * W + 140) * 4];
+    const fineStrokeClear = outClear[(160 * W + 140) * 4];
+    const fineStrokeWhite = outWhite[(160 * W + 140) * 4];
+
+    // 1. Paper is gently brightened into comfortable natural range (205..246), NEVER blown out to blinding 255 glare
+    assert.ok(topPaperClear >= 212 && topPaperClear <= 246, `Expected gentle natural top paper 212..246, got ${topPaperClear}`);
+    assert.ok(botPaperClear >= 202 && botPaperClear <= 244, `Expected gentle natural bottom paper 202..244, got ${botPaperClear}`);
+
+    // 2. Core dark ink is anchored deeper than original 48
+    assert.ok(coreInkClear <= 42, `Expected rich anchored dark ink <= 42, got ${coreInkClear}`);
+
+    // 3. Fine 1px gray diacritic stroke stays dramatically darker & clearer in clear_natural than in white_bg
+    assert.ok(
+        fineStrokeClear <= fineStrokeWhite - 30,
+        `Fine stroke in clear_natural (${fineStrokeClear}) must be >=30 levels darker/clearer than white_bg (${fineStrokeWhite})`
+    );
+    assert.ok(
+        outClear[(155 * W + 140) * 4] - fineStrokeClear >= 75,
+        `Expected strong local contrast >=75 on fine 1px stroke, got ${outClear[(155 * W + 140) * 4] - fineStrokeClear}`
+    );
+});
+
+// TEST 23: Smart CCCD Front (Portrait / QR Code) vs Back (SIM Chip / Red or Black Stamp + 180° Upside-Down) Classifier
+registerTest('T23: Kiểm định AI Tự Nhận Diện Mặt Trước (Ảnh đại diện / Mã QR) & Mặt Sau CCCD (Chip SIM / Dấu mộc đỏ, đen)', () => {
+    const W = 360, H = 228;
+
+    function makeBaseCard(r = 226, g = 236, b = 238) {
+        const bArr = new Uint8ClampedArray(W * H * 4);
+        for (let i = 0; i < W * H * 4; i += 4) {
+            bArr[i] = r; bArr[i + 1] = g; bArr[i + 2] = b; bArr[i + 3] = 255;
+        }
+        return bArr;
+    }
+
+    // 1. CCCD FRONT: Left Portrait (peach skin + dark hair + dark shirt) + Top-Right 2D QR Checkerboard
+    const frontBuf = makeBaseCard();
+    for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+            const i = (y * W + x) * 4;
+            // Top-left red national emblem
+            if (Math.hypot(x - 52, y - 38) <= 16) {
+                frontBuf[i] = 198; frontBuf[i + 1] = 42; frontBuf[i + 2] = 38;
+            }
+            // Left portrait: dark hair dome + skin face + dark collar/shirt extending to y=195
+            if (x >= 32 && x <= 104 && y >= 78 && y <= 196) {
+                const inHead = Math.hypot((x - 68) * 1.15, y - 124) <= 28;
+                const inHair = Math.hypot((x - 68) * 1.1, y - 102) <= 26 && y < 114;
+                if (inHair) {
+                    frontBuf[i] = 34; frontBuf[i + 1] = 30; frontBuf[i + 2] = 28;
+                } else if (inHead) {
+                    frontBuf[i] = 214; frontBuf[i + 1] = 158; frontBuf[i + 2] = 132;
+                } else if (y >= 154 && Math.abs(x - 68) <= 32) {
+                    frontBuf[i] = 38; frontBuf[i + 1] = 62; frontBuf[i + 2] = 112;
+                }
+            }
+            // Top-right 2D QR code (3px module checkerboard)
+            if (x >= 274 && x <= 338 && y >= 18 && y <= 82) {
+                const mx = Math.floor((x - 274) / 3);
+                const my = Math.floor((y - 18) / 3);
+                const qrBit = ((mx * 7 + my * 13 + (mx ^ my)) % 3) === 0 || mx === 0 || my === 0 || mx === 21 || my === 21;
+                const v = qrBit ? 24 : 246;
+                frontBuf[i] = v; frontBuf[i + 1] = v; frontBuf[i + 2] = v;
+            }
+            // Right-side personal info lines
+            if (x >= 132 && x <= 310 && (y === 108 || y === 128 || y === 148 || y === 168) && (x % 9 < 6)) {
+                frontBuf[i] = 36; frontBuf[i + 1] = 38; frontBuf[i + 2] = 42;
+            }
+        }
+    }
+    const clsFront = VisionAI.classifyCccdSideFromPixels(frontBuf, W, H);
+    assert.strictEqual(clsFront.side, 'front', `Expected front, got ${JSON.stringify(clsFront)}`);
+    assert.strictEqual(clsFront.features.hasPortrait, true, 'Must detect Portrait on CCCD Front');
+    assert.strictEqual(clsFront.features.hasQrCode, true, 'Must detect QR Code on CCCD Front');
+
+    // 2. CCCD BACK (COLOR): Left Metallic Gold SIM Chip + Circular Red Stamp + Bottom MRZ
+    const backRedBuf = makeBaseCard();
+    for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+            const i = (y * W + x) * 4;
+            // Gold SIM chip (x: 40..98, y: 50..96) with internal IC contact grooves
+            if (x >= 40 && x <= 98 && y >= 50 && y <= 96) {
+                const groove = (x === 58 || x === 79 || y === 65 || y === 81);
+                if (groove) {
+                    backRedBuf[i] = 74; backRedBuf[i + 1] = 62; backRedBuf[i + 2] = 36;
+                } else {
+                    backRedBuf[i] = 212; backRedBuf[i + 1] = 180; backRedBuf[i + 2] = 94;
+                }
+            }
+            // Circular Red Official Stamp (center 232, 118, radius 32)
+            const dStamp = Math.hypot(x - 232, y - 118);
+            if ((Math.abs(dStamp - 31) <= 2.2) || (Math.abs(dStamp - 21) <= 1.4) || dStamp <= 7) {
+                backRedBuf[i] = 196; backRedBuf[i + 1] = 44; backRedBuf[i + 2] = 46;
+            }
+            // Bottom 3-line full-width MRZ
+            if ((y >= 174 && y <= 177 || y >= 188 && y <= 191 || y >= 202 && y <= 205) && x >= 26 && x <= 334 && (x % 8 < 5)) {
+                backRedBuf[i] = 32; backRedBuf[i + 1] = 34; backRedBuf[i + 2] = 36;
+            }
+        }
+    }
+    const clsBackRed = VisionAI.classifyCccdSideFromPixels(backRedBuf, W, H);
+    assert.strictEqual(clsBackRed.side, 'back', `Expected back (red stamp), got ${JSON.stringify(clsBackRed)}`);
+    assert.strictEqual(clsBackRed.features.hasSimChip, true, 'Must detect SIM Chip on CCCD Back');
+    assert.strictEqual(clsBackRed.features.hasRedStamp, true, 'Must detect Red Stamp on CCCD Back');
+
+    // 3. CCCD BACK (BLACK STAMP / PHOTOCOPY): Monochrome SIM Chip + Circular Black Stamp + MRZ
+    const backBlackBuf = makeBaseCard(234, 234, 234);
+    for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+            const i = (y * W + x) * 4;
+            if (x >= 40 && x <= 98 && y >= 50 && y <= 96) {
+                const groove = (x === 58 || x === 79 || y === 65 || y === 81 || x === 40 || x === 98 || y === 50 || y === 96);
+                const v = groove ? 56 : 168;
+                backBlackBuf[i] = v; backBlackBuf[i + 1] = v; backBlackBuf[i + 2] = v;
+            }
+            const dStamp = Math.hypot(x - 232, y - 118);
+            if ((Math.abs(dStamp - 31) <= 2.2) || (Math.abs(dStamp - 21) <= 1.5) || dStamp <= 7) {
+                backBlackBuf[i] = 42; backBlackBuf[i + 1] = 42; backBlackBuf[i + 2] = 44;
+            }
+            if ((y >= 174 && y <= 177 || y >= 188 && y <= 191 || y >= 202 && y <= 205) && x >= 26 && x <= 334 && (x % 8 < 5)) {
+                backBlackBuf[i] = 34; backBlackBuf[i + 1] = 34; backBlackBuf[i + 2] = 36;
+            }
+        }
+    }
+    const clsBackBlack = VisionAI.classifyCccdSideFromPixels(backBlackBuf, W, H);
+    assert.strictEqual(clsBackBlack.side, 'back', `Expected back (black stamp), got ${JSON.stringify(clsBackBlack)}`);
+    assert.strictEqual(clsBackBlack.features.hasBlackStamp, true, 'Must detect Black Circular Stamp on CCCD Back');
+
+    // 4. Upside-down (180° rotated) CCCD Front must auto-detect needsRotate180 = true and side = 'front'
+    const front180 = new Uint8ClampedArray(W * H * 4);
+    for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+            const si = (y * W + x) * 4;
+            const di = ((H - 1 - y) * W + (W - 1 - x)) * 4;
+            front180[di] = frontBuf[si];
+            front180[di + 1] = frontBuf[si + 1];
+            front180[di + 2] = frontBuf[si + 2];
+            front180[di + 3] = 255;
+        }
+    }
+    const cls180 = VisionAI.classifyCccdSideFromPixels(front180, W, H);
+    assert.strictEqual(cls180.side, 'front', 'Upside-down CCCD Front must still classify as front');
+    assert.strictEqual(cls180.needsRotate180, true, 'Upside-down CCCD must flag needsRotate180 = true');
+});
+
+// TEST 24: v4.2 UI Audit — 0% Visible "GitHub" Text, Clear "Quét & Ghép" / "Ghép 2 Mặt & CCCD" Labels, Liquid Glass Logo & Full 1.0.0->4.2.0 Concise History
+registerTest('T24: Kiểm định Giao diện v4.2 — 0% chữ "GitHub" hiển thị, Nhãn "Quét & Ghép" / "Ghép 2 Mặt & CCCD" & Đủ lịch sử 1.0.0 → 4.2.0', () => {
+    const html = fs.readFileSync(path.join(ROOT, 'public/index.html'), 'utf8');
+    const appJs = fs.readFileSync(path.join(ROOT, 'public/js/app.js'), 'utf8');
+    const changelogMd = fs.readFileSync(path.join(ROOT, 'CHANGELOG.md'), 'utf8');
+    const verJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/version.json'), 'utf8'));
+    const logoSvg = fs.readFileSync(path.join(ROOT, 'public/icons/logo-scanrinpro.svg'), 'utf8');
+
+    // 1. Extract all visible text & title/placeholder/aria-label attributes in index.html -> MUST contain 0% "GitHub"
+    const attrMatches = Array.from(html.matchAll(/\b(?:title|placeholder|aria-label)="([^"]*)"/gi)).map(m => m[1]);
+    const visibleHtmlText = html
+        .replace(/<!--[\s\S]*?-->/g, ' ')
+        .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+        .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+        .replace(/<[^>]+>/g, ' ');
+    assert.ok(!/github/i.test(visibleHtmlText), 'Visible HTML text in index.html must NOT display "GitHub"');
+    assert.ok(!attrMatches.some(a => /github/i.test(a)), `Tooltips/placeholders must NOT display "GitHub": ${attrMatches.filter(a => /github/i.test(a))}`);
+
+    // 2. CHANGELOG.md, version.json (changelog + history), and Section 11D user messages must contain 0% "GitHub"
+    assert.ok(!/github/i.test(changelogMd), 'CHANGELOG.md must NOT contain "GitHub"');
+    for (const h of verJson.history) {
+        for (const item of h.items) {
+            assert.ok(!/github/i.test(item), `version.json history[${h.version}] must NOT display "GitHub": ${item}`);
+        }
+        assert.ok(h.items.length >= 1 && h.items.length <= 3, `version.json history[${h.version}] must be concise (1-3 items)`);
+    }
+    const expectedVersions = ['4.2.0', '4.1.0', '4.0.0', '3.0.0', '2.0.0', '1.0.0'];
+    assert.deepStrictEqual(
+        verJson.history.map(h => h.version),
+        expectedVersions,
+        'version.json history must include every version from 1.0.0 to 4.2.0'
+    );
+
+    const sec11d = appJs.slice(appJs.indexOf('11D. APP INFO'), appJs.indexOf('12. KEYBOARD SHORTCUTS'));
+    const uiCalls = Array.from(sec11d.matchAll(/(?:showToast|setStatus|textContent\s*=)\s*\(?[`'"]([^`'"]+)[`'"]/g)).map(m => m[1]);
+    assert.ok(!uiCalls.some(s => /github/i.test(s)), `Section 11D UI messages must NOT display "GitHub": ${uiCalls.filter(s => /github/i.test(s))}`);
+
+    // 3. Clear mode labels & default clear_natural filter & new rounded Liquid Glass Dual-Sheet SVG logo
+    assert.ok(html.includes('Quét &amp; Ghép Tài Liệu A4') && html.includes('Quét, Ghép &amp; Xử Lý PDF'), 'Mode 1 must clearly indicate Scan & Merge');
+    assert.ok(html.includes('Ghép 2 Mặt &amp; CCCD'), 'Mode 2 must clearly indicate 2-Sided & CCCD Merge');
+    const selectedFilters = Array.from(html.matchAll(/<option value="([^"]+)" selected>/g)).map(m => m[1]);
+    assert.ok(
+        selectedFilters.filter(v => v === 'clear_natural').length === 4,
+        `All 4 background filter dropdowns must default to clear_natural, got ${JSON.stringify(selectedFilters)}`
+    );
+    assert.ok(logoSvg.includes('rx="30"') && logoSvg.includes('frontSheetGrad') && html.includes('./icons/logo-scanrinpro.svg'), 'New rounded Liquid Glass SVG logo must be active');
+});
+
 (async function runAll() {
     console.log('====================================================================');
-    console.log('  SCANRINPRO v4.1.0 — MOBILE APP & AI STUDIO SELF-TEST (--selftest)');
+    console.log('  SCANRINPRO v4.2.0 — MOBILE APP & AI STUDIO SELF-TEST (--selftest)');
     console.log('====================================================================');
 
     let passed = 0;
