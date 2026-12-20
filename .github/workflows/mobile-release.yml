@@ -1,0 +1,87 @@
+name: Build ScanRinPro iOS (.IPA) & Android (.APK) Mobile Apps
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-android-apk:
+    name: Build Signed Android Release (.APK)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+      - name: Install Capacitor Dependencies & Sync Android
+        run: |
+          npm install --no-audit --no-fund
+          node scripts/sync_version_manifest.js
+          rm -f public/downloads/ScanRinPro.apk
+          npx cap sync android
+      - name: Assemble Android Release APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+      - name: Align & Sign Android APK (v1 + v2 + v3)
+        run: |
+          KEYSTORE="/tmp/scanrinpro-ci.jks"
+          keytool -genkeypair -v -keystore "$KEYSTORE" -alias scanrinpro \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass ScanRinPro2026 -keypass ScanRinPro2026 \
+            -dname "CN=ScanRinPro, OU=Mobile, O=RinPham, L=DongNai, ST=DongNai, C=VN"
+          UNSIGNED=$(find android/app/build/outputs/apk/release -name "*-unsigned.apk" | head -n 1)
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
+          "$BUILD_TOOLS/zipalign" -v -p 4 "$UNSIGNED" /tmp/ScanRinPro-aligned.apk
+          "$BUILD_TOOLS/apksigner" sign --ks "$KEYSTORE" --ks-key-alias scanrinpro \
+            --ks-pass pass:ScanRinPro2026 --key-pass pass:ScanRinPro2026 \
+            --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
+            --out ScanRinPro.apk /tmp/ScanRinPro-aligned.apk
+          "$BUILD_TOOLS/apksigner" verify --verbose ScanRinPro.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ScanRinPro-Android-APK
+          path: ScanRinPro.apk
+
+  build-ios-ipa:
+    name: Build iOS Xcode Bundle (.IPA)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Capacitor Dependencies & Sync iOS
+        run: |
+          npm install --no-audit --no-fund
+          node scripts/sync_version_manifest.js
+          rm -f public/downloads/ScanRinPro.apk
+          npx cap sync ios
+      - name: Build Unsigned iOS App Bundle with Xcode
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath /tmp/ios_build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+          mkdir -p /tmp/ipa_root/Payload
+          cp -R /tmp/ios_build/Build/Products/Release-iphoneos/App.app /tmp/ipa_root/Payload/ScanRinPro.app
+          (cd /tmp/ipa_root && zip -qry "$GITHUB_WORKSPACE/ScanRinPro-iOS-unsigned.ipa" Payload)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ScanRinPro-iOS-Unsigned-IPA
+          path: ScanRinPro-iOS-unsigned.ipa

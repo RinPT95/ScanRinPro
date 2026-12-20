@@ -24,6 +24,8 @@ const MIME = {
     '.svg': 'image/svg+xml',
     '.json': 'application/json; charset=utf-8',
     '.webmanifest': 'application/manifest+json; charset=utf-8',
+    '.mobileconfig': 'application/x-apple-aspen-config',
+    '.apk': 'application/vnd.android.package-archive',
     '.png': 'image/png',
     '.jpg': 'image/jpeg',
     '.ico': 'image/x-icon'

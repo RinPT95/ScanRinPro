@@ -1,0 +1,27 @@
+{
+  "appId": "com.rinpham.scanrinpro",
+  "appName": "ScanRinPro",
+  "webDir": "public",
+  "backgroundColor": "#eaf0f7",
+  "server": {
+    "androidScheme": "https",
+    "iosScheme": "capacitor"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "ios": {
+    "contentInset": "automatic",
+    "preferredContentMode": "mobile",
+    "scrollEnabled": true
+  },
+  "plugins": {
+    "StatusBar": {
+      "overlaysWebView": false,
+      "style": "LIGHT",
+      "backgroundColor": "#eaf0f7"
+    }
+  }
+}
