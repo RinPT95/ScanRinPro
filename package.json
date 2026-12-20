@@ -1,7 +1,7 @@
 {
   "name": "scanrinpro-mobile",
-  "version": "4.0.0",
-  "description": "ScanRinPro v4.0.0 — iOS & Android AI A4 Document Scanner, OmniFix Cleaner, 41-Language OCR & PDF Suite",
+  "version": "4.1.0",
+  "description": "ScanRinPro — iOS & Android AI A4 Document Scanner, OmniFix Cleaner, 41-Language OCR & PDF Suite",
   "private": true,
   "scripts": {
     "selftest": "node tests/selftest.js",

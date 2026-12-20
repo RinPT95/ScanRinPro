@@ -1,5 +1,11 @@
 # LỊCH SỬ CẬP NHẬT — SCANRINPRO
 
+## Phiên bản 4.1.0 (2026-12-20)
+
+- Nâng cấp giao diện Camera Quét AI lên Full màn hình tràn viền 100% (tích hợp khung dẫn hướng 4 góc A4, nút chuyển Full màn / Toàn khung cảm biến và thanh điều khiển nổi không che khuất nút Flash).
+- Tối ưu thuật toán AI nhận diện 4 góc tài liệu (kiểm định vector pháp tuyến cạnh thẳng, độ tương phản trong/ngoài mép giấy, độ phẳng nền giấy và lọc mượt chống rung tay EMA, triệt tiêu bắt nhầm nền sàn/vật thể nhiễu).
+- Chuẩn hóa tên hiển thị ứng dụng bên ngoài thuần túy là ScanRinPro (không gắn hậu tố v...), đồng thời tập trung đầy đủ số Phiên bản, Bản quyền và Tự cập nhật GitHub vào mục Thông tin phần mềm bên trong ứng dụng.
+
 ## Phiên bản 4.0.0 (2026-12-20)
 
 - Chuyển đổi hoàn chỉnh sang Ứng dụng tải về trên iOS (.mobileconfig / Fullscreen App / Xcode) và Android (.APK đã ký chứng chỉ bảo mật v2+v3).

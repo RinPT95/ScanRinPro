@@ -1,4 +1,4 @@
-# ScanRinPro v4.0.0 — Ứng Dụng Quét Tài Liệu A4 AI (iOS & Android Offline) + Trung Tâm Xử Lý PDF Toàn Diện
+# ScanRinPro — Ứng Dụng Quét Tài Liệu A4 AI (iOS & Android Offline) + Trung Tâm Xử Lý PDF Toàn Diện
 
 🌐 **Mở hoặc Tải Ứng Dụng Công Khai (iPhone, iPad, Android & Máy tính PC):**  
 👉 **[https://rinpt95.github.io](https://rinpt95.github.io)** *(hoặc mở trực tiếp hộp thoại tải App: **[https://rinpt95.github.io/?download=app](https://rinpt95.github.io/?download=app)**)*
@@ -8,7 +8,7 @@
 
 ---
 
-## 1. Tính năng nổi bật (Phiên bản v4.0.0)
+## 1. Tính năng nổi bật (Phiên bản 4.1.0)
 
 * **Ứng Dụng Di Động Tải Về Trên iOS & Android (Hoạt Động 100% Offline):**
   * Gói cài đặt **Android `.APK` độc lập** (`com.rinpham.scanrinpro`, Android 7.0 – 16) và **Gói ứng dụng iOS Fullscreen** (iOS/iPadOS 15+, biểu tượng Retina `180×180` không viền đen, hỗ trợ ảnh `.HEIC`, Lưu vào Tệp / AirDrop / Zalo).
