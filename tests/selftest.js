@@ -68,8 +68,8 @@ function readPngHeaderInfo(filePath) {
     };
 }
 
-// TEST 1: File structure, VERSION (5.1.0) & Windows .bat CRLF compliance
-registerTest('T1: Cấu trúc dự án ScannerRin v5.1.0, VERSION, CLAUDE.md & chuẩn .bat CRLF', () => {
+// TEST 1: File structure, VERSION (5.2.0) & Windows .bat CRLF compliance
+registerTest('T1: Cấu trúc dự án ScannerRin v5.2.0, VERSION, CLAUDE.md & chuẩn .bat CRLF', () => {
     const requiredFiles = [
         'CLAUDE.md',
         'VERSION',
@@ -102,10 +102,10 @@ registerTest('T1: Cấu trúc dự án ScannerRin v5.1.0, VERSION, CLAUDE.md & c
     }
 
     const ver = fs.readFileSync(path.join(ROOT, 'VERSION'), 'utf8').trim();
-    assert.strictEqual(ver, '5.1.0', 'VERSION must be 5.1.0');
+    assert.strictEqual(ver, '5.2.0', 'VERSION must be 5.2.0');
 
     const appJs = fs.readFileSync(path.join(ROOT, 'public/js/app.js'), 'utf8');
-    assert.ok(appJs.includes("const APP_VERSION = '5.1.0';"), 'app.js APP_VERSION must match 5.1.0');
+    assert.ok(appJs.includes("const APP_VERSION = '5.2.0';"), 'app.js APP_VERSION must match 5.2.0');
 
     const batBuf = fs.readFileSync(path.join(ROOT, 'CHAY_SCANRINPRO_HTTP.bat'));
     const batStr = batBuf.toString('utf8');
@@ -452,7 +452,7 @@ registerTest('T14: Kiểm định Engine Ngoại tuyến 100% (Local public/vend
     assert.ok(html.includes('src="./vendor/heic2any.min.js"'), 'index.html must load local heic2any');
 
     const sw = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
-    assert.ok(sw.includes("CACHE_NAME = 'scannerrin-v5.1.0'"));
+    assert.ok(sw.includes("CACHE_NAME = 'scannerrin-v5.2.0'"));
     assert.ok(
         sw.includes("'./vendor/jspdf.umd.min.js'") &&
         sw.includes("'./js/editor-suite.js'") &&
@@ -509,7 +509,7 @@ assert wc["Icon"][:8] == b"\\x89PNG\\r\\n\\x1a\\n"
 with open("ios/App/App/Info.plist", "rb") as f:
     ip = plistlib.load(f)
 assert ip["CFBundleDisplayName"] == "ScannerRin"
-assert ip["CFBundleShortVersionString"] == "5.1.0"
+assert ip["CFBundleShortVersionString"] == "5.2.0"
 assert len(ip.get("NSCameraUsageDescription", "")) > 15
 assert len(ip.get("NSPhotoLibraryUsageDescription", "")) > 15
 assert ip.get("UIFileSharingEnabled") is True
@@ -563,7 +563,7 @@ print("APK_ASSETS_OK")
     }
 });
 
-// TEST 18: Version Manifest Sync (VERSION + CHANGELOG.md -> public/version.json with full 1.0.0 -> 5.1.0 history)
+// TEST 18: Version Manifest Sync (VERSION + CHANGELOG.md -> public/version.json with full 1.0.0 -> 5.2.0 history)
 registerTest('T18: Kiểm định Tệp version.json & Đồng bộ tự động lịch sử đầy đủ từ VERSION + CHANGELOG.md', () => {
     const verFile = fs.readFileSync(path.join(ROOT, 'VERSION'), 'utf8').trim();
     const { manifest } = VersionSync.syncVersionManifest();
@@ -571,10 +571,10 @@ registerTest('T18: Kiểm định Tệp version.json & Đồng bộ tự động
 
     assert.strictEqual(diskJson.app, 'ScannerRin', 'public/version.json app must be ScannerRin');
     assert.strictEqual(diskJson.version, verFile, 'public/version.json must match VERSION file');
-    assert.strictEqual(diskJson.versionCode, 510, 'v5.1.0 must map to versionCode 510');
+    assert.strictEqual(diskJson.versionCode, 520, 'v5.2.0 must map to versionCode 520');
     assert.strictEqual(diskJson.version, manifest.version);
-    assert.ok(Array.isArray(diskJson.changelog) && diskJson.changelog.length >= 2, 'Changelog array must contain v5.1.0 items');
-    assert.ok(Array.isArray(diskJson.history) && diskJson.history.length === 8, 'version.json history must cover all 8 versions (1.0.0 -> 5.1.0)');
+    assert.ok(Array.isArray(diskJson.changelog) && diskJson.changelog.length >= 2, 'Changelog array must contain v5.2.0 items');
+    assert.ok(Array.isArray(diskJson.history) && diskJson.history.length === 9, 'version.json history must cover all 9 versions (1.0.0 -> 5.2.0)');
     assert.ok(diskJson.apkUrl.endsWith('/downloads/ScannerRin.apk'), 'Invalid apkUrl in version.json');
     assert.ok(diskJson.iosProfileUrl.endsWith('/downloads/ScannerRin-iOS.mobileconfig'), 'Invalid iosProfileUrl in version.json');
     for (const item of diskJson.changelog) {
@@ -710,8 +710,8 @@ registerTest('T21: Kiểm định Tên App bên ngoài thuần túy "ScannerRin"
     assert.ok(h1Match && h1Match[1].trim() === 'ScannerRin', `Main header <h1> must be strictly "ScannerRin", got "${h1Match?.[1]}"`);
     assert.ok(!/\bv[45]\.\d+/i.test(html.match(/<footer[\s\S]*?<\/footer>/i)?.[0] || ''), 'Outer footer must not show v5.x version tag');
 
-    // 2. Inside App Info modal (#updateAppModal): must display exact version (5.1.0) & full Copyright
-    assert.ok(html.includes('id="aboutVersionBadge"') && html.includes('Phiên bản 5.1.0'), 'App Info modal must display Phiên bản 5.1.0');
+    // 2. Inside App Info modal (#updateAppModal): must display exact version (5.2.0) & full Copyright
+    assert.ok(html.includes('id="aboutVersionBadge"') && html.includes('Phiên bản 5.2.0'), 'App Info modal must display Phiên bản 5.2.0');
     assert.ok(
         html.includes('id="aboutCopyrightText"') &&
         html.includes('Tiến Phạm') &&
@@ -922,11 +922,11 @@ registerTest('T24: Kiểm định Giao diện v5.0 — 0% chữ "GitHub" hiển 
         }
         assert.ok(h.items.length >= 1 && h.items.length <= 3, `version.json history[${h.version}] must be concise (1-3 items)`);
     }
-    const expectedVersions = ['5.1.0', '5.0.0', '4.2.0', '4.1.0', '4.0.0', '3.0.0', '2.0.0', '1.0.0'];
+    const expectedVersions = ['5.2.0', '5.1.0', '5.0.0', '4.2.0', '4.1.0', '4.0.0', '3.0.0', '2.0.0', '1.0.0'];
     assert.deepStrictEqual(
         verJson.history.map(h => h.version),
         expectedVersions,
-        'version.json history must include every version from 1.0.0 to 5.1.0'
+        'version.json history must include every version from 1.0.0 to 5.2.0'
     );
 
     const sec11d = appJs.slice(appJs.indexOf('11D. APP INFO'), appJs.indexOf('11E. SCANNERRIN v5.0'));
@@ -1354,9 +1354,271 @@ registerTest('T35: Kiểm định Bảo Toàn Chế Độ Ghép CCCD 2 Mặt Khi
     );
 });
 
+// TEST 36: v5.2 Studio HD A4 Enhancement (4-Corner Shadow Flattening, Deep Math Ink, Vivid Blue Pen) & 100% Borderless 0mm Export
+registerTest('T36: Kiểm định Quét A4 Studio HD (Làm sạch đều 4 góc, đậm chữ/công thức, giữ mực bút xanh) & Xuất File Tràn Khít 0% Viền Trắng', () => {
+    const html = fs.readFileSync(path.join(ROOT, 'public/index.html'), 'utf8');
+    const appJs = fs.readFileSync(path.join(ROOT, 'public/js/app.js'), 'utf8');
+
+    // 1. High-DPI A4 dewarp target (minLong >= 2360 when maxLongEdgePx >= 2400)
+    const quad = [{ x: 40, y: 30 }, { x: 460, y: 35 }, { x: 470, y: 650 }, { x: 35, y: 645 }];
+    const aspectInfo = VisionAI.recover3DAspectRatio(quad, 520, 700, 'a4_auto', 2800);
+    assert.ok(aspectInfo.targetH >= 2360, `Expected Studio HD A4 dewarp height >= 2360px, got ${aspectInfo.targetH}`);
+
+    // 2. Simulate IMG_5760 real indoor phone capture: top-right paper ~202, dark bottom-left shadow ~148,
+    //    fine printed math formula (42), vivid blue ballpoint handwriting (38, 74, 192), and faint backside bleed-through
+    const W = 260, H = 340;
+    const buf = new Uint8ClampedArray(W * H * 4);
+    for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+            const i = (y * W + x) * 4;
+            // Diagonal shadow: bright top-right (202) -> shadowed bottom-left (148) with slight warm indoor gray-yellow cast
+            const diag = ((x / W) * 0.55 + ((H - y) / H) * 0.45);
+            const bg = Math.round(148 + diag * 54);
+            if (y >= 80 && y <= 83 && x >= 40 && x <= 220) {
+                // Dark printed math formula stroke
+                buf[i] = 42; buf[i + 1] = 42; buf[i + 2] = 44;
+            } else if (y >= 220 && y <= 224 && x >= 110 && x <= 210) {
+                // Blue ballpoint ink mark (like handwritten notes in IMG_5760)
+                buf[i] = 38; buf[i + 1] = 74; buf[i + 2] = 192;
+            } else if (y >= 140 && y <= 145 && x >= 70 && x <= 170) {
+                // Faint reverse-side bleed-through (~93% of local paper)
+                const bl = Math.round(bg * 0.935);
+                buf[i] = bl; buf[i + 1] = bl - 2; buf[i + 2] = bl - 5;
+            } else {
+                buf[i] = bg + 3; buf[i + 1] = bg + 1; buf[i + 2] = bg - 4;
+            }
+            buf[i + 3] = 255;
+        }
+    }
+
+    const enh = VisionAI.flattenAndEnhanceBuffer(buf, W, H, { bgMode: 'clear_natural' }).data;
+    const trPaper = enh[(24 * W + 230) * 4];       // originally ~198
+    const blShadowPaper = enh[(315 * W + 24) * 4]; // originally ~152 (50-level dark corner shadow!)
+    const mathInk = enh[(81 * W + 130) * 4];
+    const bluePenIdx = (222 * W + 150) * 4;
+
+    assert.ok(blShadowPaper >= 226 && trPaper <= 245, `Shadowed corner must lift cleanly into 226..245 studio paper, got BL=${blShadowPaper}, TR=${trPaper}`);
+    assert.ok(Math.abs(trPaper - blShadowPaper) <= 10, `4-corner uneven shadow spread (originally 46 levels) must flatten <= 10 levels, got ${Math.abs(trPaper - blShadowPaper)}`);
+    assert.ok(mathInk <= 36, `Printed math equation ink must deepen <= 36, got ${mathInk}`);
+    assert.ok(enh[bluePenIdx + 2] - enh[bluePenIdx] >= 95, `Blue ballpoint pen chroma must remain vivid, got RGB(${enh[bluePenIdx]},${enh[bluePenIdx + 1]},${enh[bluePenIdx + 2]})`);
+
+    // 3. 100% Borderless A4 Export Contract: #mpMarginMm defaults to value="0", and marginMm===0 draws dx=0, dy=0, drawW=pageW, drawH=pageH
+    assert.ok(/id="mpMarginMm"[^>]*value="0"/.test(html), '#mpMarginMm must default to 0 mm (0% added outer white border)');
+    assert.ok(
+        appJs.includes('const isBorderless = marginMm <= 0.01;') &&
+        appJs.includes('if (fitMode === \'fill\' || isBorderless)') &&
+        appJs.includes('padPct: -0.95'),
+        'buildMultiModeJsPdfDocument & addA4ScannedPage must enforce 0% outer white border when marginMm is 0'
+    );
+    assert.strictEqual(PdfToolbox.RINPDF_COMPRESS_PRESETS.high_quality.maxDpi, 350);
+    assert.strictEqual(PdfToolbox.RINPDF_COMPRESS_PRESETS.high_quality.jpegQuality, 0.96);
+});
+
+// TEST 37: v5.2 Challenging CCCD Front (White-Shirt Portrait + Soft QR) vs Back (Hollow Thin-Ring Red Stamp + Copper SIM Chip + Bottom Barcode/MRZ)
+registerTest('T37: Kiểm định AI Nhận Diện CCCD Nâng Cao — Mặt Trước (Áo trắng + Ảnh đại diện + QR) & Mặt Sau (Chip SIM đồng + Mộc đỏ nét mảnh + Dải mã vạch/MRZ)', () => {
+    const W = 360, H = 228;
+
+    // 1. Challenging Front: Citizen wearing a PURE WHITE SHIRT on blue ID portrait backdrop + soft-contrast QR code
+    const frontWhiteShirt = new Uint8ClampedArray(W * H * 4);
+    for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+            const i = (y * W + x) * 4;
+            frontWhiteShirt[i] = 224; frontWhiteShirt[i + 1] = 236; frontWhiteShirt[i + 2] = 238; frontWhiteShirt[i + 3] = 255;
+
+            // Portrait box (x: 28..104, y: 74..196): blue backdrop + dark hair + peach face + PURE WHITE shirt!
+            if (x >= 28 && x <= 104 && y >= 74 && y <= 196) {
+                const inHair = Math.hypot((x - 66) * 1.1, y - 98) <= 23 && y < 112;
+                const inFace = Math.hypot((x - 66) * 1.15, y - 124) <= 24;
+                const inWhiteShirt = y >= 150 && Math.abs(x - 66) <= 32;
+                if (inHair) {
+                    frontWhiteShirt[i] = 35; frontWhiteShirt[i + 1] = 32; frontWhiteShirt[i + 2] = 30;
+                } else if (inFace) {
+                    frontWhiteShirt[i] = 212; frontWhiteShirt[i + 1] = 158; frontWhiteShirt[i + 2] = 132;
+                } else if (inWhiteShirt) {
+                    frontWhiteShirt[i] = 246; frontWhiteShirt[i + 1] = 247; frontWhiteShirt[i + 2] = 248;
+                } else {
+                    // Blue ID photo background
+                    frontWhiteShirt[i] = 56; frontWhiteShirt[i + 1] = 128; frontWhiteShirt[i + 2] = 208;
+                }
+            }
+            // Slightly soft phone-captured QR matrix in top-right
+            if (x >= 274 && x <= 336 && y >= 18 && y <= 80) {
+                const mx = Math.floor((x - 274) / 3);
+                const my = Math.floor((y - 18) / 3);
+                const bit = ((mx * 11 + my * 7 + (mx ^ my)) % 3) === 0;
+                const v = bit ? 68 : 226;
+                frontWhiteShirt[i] = v; frontWhiteShirt[i + 1] = v; frontWhiteShirt[i + 2] = v;
+            }
+        }
+    }
+    const clsFrontWS = VisionAI.classifyCccdSideFromPixels(frontWhiteShirt, W, H);
+    assert.strictEqual(clsFrontWS.side, 'front', `White-shirt CCCD Front must classify as front, got ${JSON.stringify(clsFrontWS)}`);
+    assert.strictEqual(clsFrontWS.features.hasPortrait, true, 'Must detect white-shirt Portrait on CCCD Front');
+    assert.strictEqual(clsFrontWS.features.hasQrCode, true, 'Must detect soft-contrast QR Code on CCCD Front');
+
+    // 1B. Full-frame 720x500 CCCD Front (with vivid blue portrait + white shirt + QR + red emblem) lying on a dark walnut desk RGB(46,38,32):
+    //     Must detect 4 card corners (detected === true), trim dark desk 100%, and classify upright (needsRotate180 === false, side === 'front')!
+    const deskW = 720, deskH = 500;
+    const deskFront = new Uint8ClampedArray(deskW * deskH * 4);
+    const cardX0 = 90, cardY0 = 80; // 540 x 342 card (1.5× scale of 360x228) on 720x500 dark walnut desk
+    const cardScaleW = 540, cardScaleH = 342;
+    for (let y = 0; y < deskH; y++) {
+        for (let x = 0; x < deskW; x++) {
+            const di = (y * deskW + x) * 4;
+            if (x >= cardX0 && x < cardX0 + cardScaleW && y >= cardY0 && y < cardY0 + cardScaleH) {
+                const sx = Math.min(W - 1, Math.floor(((x - cardX0) / cardScaleW) * W));
+                const sy = Math.min(H - 1, Math.floor(((y - cardY0) / cardScaleH) * H));
+                const si = (sy * W + sx) * 4;
+                deskFront[di] = frontWhiteShirt[si];
+                deskFront[di + 1] = frontWhiteShirt[si + 1];
+                deskFront[di + 2] = frontWhiteShirt[si + 2];
+            } else {
+                deskFront[di] = 46; deskFront[di + 1] = 38; deskFront[di + 2] = 32;
+            }
+            deskFront[di + 3] = 255;
+        }
+    }
+    const detDeskFront = VisionAI.detectDocumentQuadFromPixels(deskFront, deskW, deskH, { padPct: -0.8, modeHint: 'card' });
+    assert.strictEqual(detDeskFront.detected, true, `Must detect 4 corners of CCCD Front with vivid blue portrait on dark desk, got conf=${detDeskFront.confidence}`);
+    const warpedDeskFront = VisionAI.warpCardQuadTrueAspectBuffer(deskFront, deskW, deskH, detDeskFront.corners, 476, 300, {
+        isDetected: detDeskFront.detected,
+        useBicubic: true
+    });
+    const trimmedDeskFront = VisionAI.trimCardResidualBorderBuffer(warpedDeskFront.data, 476, 300, 0.028);
+    const clsDeskFront = VisionAI.classifyCccdSideFromPixels(trimmedDeskFront.data, 476, 300);
+    assert.strictEqual(clsDeskFront.side, 'front', 'Dewarped CCCD Front from dark desk must classify as front');
+    assert.strictEqual(clsDeskFront.needsRotate180, false, 'Dewarped upright CCCD Front from dark desk must NOT rotate 180°');
+    const topEdgeSample = (2 * 476 + 238) * 4;
+    assert.ok(trimmedDeskFront.data[topEdgeSample] >= 195, `Dark walnut desk must be 100% removed from CCCD Front edge, got R=${trimmedDeskFront.data[topEdgeSample]}`);
+
+    // 2. Challenging Back: Copper-tinted SIM chip + THIN HOLLOW 1.2px Red Stamp Ring (~0.7% pixel area) + Bottom 1D Barcode / MRZ band
+    const backThinSeal = new Uint8ClampedArray(W * H * 4);
+    for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+            const i = (y * W + x) * 4;
+            backThinSeal[i] = 224; backThinSeal[i + 1] = 234; backThinSeal[i + 2] = 236; backThinSeal[i + 3] = 255;
+
+            // Copper-bronze SIM contact pad (x: 42..94, y: 50..92)
+            if (x >= 42 && x <= 94 && y >= 50 && y <= 92) {
+                const groove = (x === 58 || x === 76 || y === 64 || y === 78);
+                if (groove) {
+                    backThinSeal[i] = 76; backThinSeal[i + 1] = 60; backThinSeal[i + 2] = 42;
+                } else {
+                    backThinSeal[i] = 178; backThinSeal[i + 1] = 142; backThinSeal[i + 2] = 96;
+                }
+            }
+            // Thin hollow 1.2px red stamp ring (radius 27 around 230, 118 -> < 0.9% of search box!)
+            const d = Math.hypot(x - 230, y - 118);
+            if (Math.abs(d - 27) <= 1.15 || (Math.abs(d - 14) <= 0.8 && (x + y) % 2 === 0)) {
+                backThinSeal[i] = 178; backThinSeal[i + 1] = 62; backThinSeal[i + 2] = 64;
+            }
+            // Bottom barcode / MRZ vertical strokes spanning bottom band (y: 168..210)
+            if (y >= 168 && y <= 208 && x >= 28 && x <= 332 && (y % 12 < 5)) {
+                const bar = ((x * 5 + (y >> 2) * 3) % 7) < 3;
+                if (bar) {
+                    backThinSeal[i] = 52; backThinSeal[i + 1] = 54; backThinSeal[i + 2] = 58;
+                }
+            }
+        }
+    }
+    const clsBackTS = VisionAI.classifyCccdSideFromPixels(backThinSeal, W, H);
+    assert.strictEqual(clsBackTS.side, 'back', `Thin-ring red seal + copper SIM + barcode Back must classify as back, got ${JSON.stringify(clsBackTS)}`);
+    assert.strictEqual(clsBackTS.features.hasSimChip, true, 'Must detect Copper SIM Chip on CCCD Back');
+    assert.strictEqual(clsBackTS.features.hasRedStamp, true, 'Must detect Thin Hollow Red Stamp on CCCD Back');
+    assert.strictEqual(clsBackTS.features.hasBottomBarcodeOrMrz, true, 'Must detect Bottom Barcode / MRZ Band on CCCD Back');
+    assert.ok(clsBackTS.summaryLabel.includes('Chip SIM đồng') && clsBackTS.summaryLabel.includes('Dấu mộc đỏ') && clsBackTS.summaryLabel.includes('Dải mã vạch/MRZ'));
+});
+
+// TEST 38: v5.2 Single-Side-at-a-Time (Quét từng mặt 1) Non-Overwriting 2-Side CCCD Pairing & Cross-Card Score Ranking
+registerTest('T38: Kiểm định Quét Từng Mặt 1 CCCD — Không Ghi Đè Mặt Đã Quét & Tự Xếp Chuẩn Mặt Trước + Mặt Sau Dù Quét Thứ Tự Nào', () => {
+    const appJs = fs.readFileSync(path.join(ROOT, 'public/js/app.js'), 'utf8');
+
+    // Verify smart empty-slot helper + relative cross-ranking logic in ingestAndAutoRouteCccdCanvas
+    assert.ok(appJs.includes('function getNextSmartDualTargetSide('), 'Missing getNextSmartDualTargetSide helper');
+    assert.ok(appJs.includes('function moveDualSlotContent('), 'Missing moveDualSlotContent for cross-card ranking');
+    assert.ok(
+        appJs.includes('} else if (hasFront !== hasBack && !options.forceOverwriteSide) {') &&
+        appJs.includes("moveDualSlotContent('front', 'back'") &&
+        appJs.includes("moveDualSlotContent('back', 'front'"),
+        'ingestAndAutoRouteCccdCanvas must protect the 1st scanned side and cross-rank Front vs Back when scanning 1 side at a time'
+    );
+    assert.ok(
+        appJs.includes("openCameraModal(getNextSmartDualTargetSide('front'), 'id_card')"),
+        'Action Hub Thẻ căn cước must automatically target the empty CCCD side when 1 side is already scanned'
+    );
+});
+
+// TEST 39: v5.2 AI Residual Desk Border Shaver & 4x4 Supersampled Smooth Rounded Corners (r = 3.18 mm)
+registerTest('T39: Kiểm định AI Tự Cắt Sát Viền Bàn Dư & Cắt Bo Góc Tròn Mượt 4×4 Supersampling (r = 3.18 mm, 0% tam giác đen ở 4 góc)', () => {
+    const html = fs.readFileSync(path.join(ROOT, 'public/index.html'), 'utf8');
+    assert.ok(/id="cfgMarginPadPct"[^>]*value="-0\.8"/.test(html), '#cfgMarginPadPct must default to -0.8% tight inward trim');
+
+    const W = 476, H = 300;
+    const buf = new Uint8ClampedArray(W * H * 4);
+    for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+            const i = (y * W + x) * 4;
+            // Residual 4px dark walnut desk slivers on Top & Left edges + dark corner triangles of radius 18px
+            const inTopOrLeftSliver = (y < 4 || x < 4);
+            const inCornerPocket =
+                (x < 14 && y < 14 && Math.hypot(18 - x, 18 - y) > 18) ||
+                (x >= W - 14 && y < 14 && Math.hypot(x - (W - 18), 18 - y) > 18) ||
+                (x >= W - 14 && y >= H - 14 && Math.hypot(x - (W - 18), y - (H - 18)) > 18) ||
+                (x < 14 && y >= H - 14 && Math.hypot(18 - x, y - (H - 18)) > 18);
+
+            if (inTopOrLeftSliver || inCornerPocket) {
+                buf[i] = 44; buf[i + 1] = 36; buf[i + 2] = 30;
+            } else {
+                buf[i] = 208; buf[i + 1] = 228; buf[i + 2] = 236;
+            }
+            buf[i + 3] = 255;
+        }
+    }
+
+    // 1. AI Residual Border Trimmer shaves off the 4px top & left dark desk slivers cleanly
+    const trimRes = VisionAI.trimCardResidualBorderBuffer(buf, W, H, 0.028);
+    assert.strictEqual(trimRes.trimmed, true, 'trimCardResidualBorderBuffer must detect and trim residual dark desk edges');
+    assert.ok(trimRes.insets.topTrim >= 3 && trimRes.insets.lftTrim >= 3, `Expected topTrim/lftTrim >= 3, got ${JSON.stringify(trimRes.insets)}`);
+    const topMidAfterTrim = (1 * W + 238) * 4;
+    assert.ok(trimRes.data[topMidAfterTrim] >= 190, `Top edge dark desk sliver must be cleanly removed, got R=${trimRes.data[topMidAfterTrim]}`);
+
+    // 2. Smooth 4x4 Supersampled ISO Rounded Corners (r = 3.18 / 85.6 * 476 ≈ 18px) eliminates all 4 dark corner triangles
+    const roundRes = VisionAI.applySmoothRoundedCornersBuffer(trimRes.data, W, H, 18);
+    for (const [cx, cy] of [[1, 1], [W - 2, 1], [W - 2, H - 2], [1, H - 2]]) {
+        const idx = (cy * W + cx) * 4;
+        assert.strictEqual(roundRes.data[idx], 255, `Outer corner (${cx},${cy}) R must be clean 255 white`);
+        assert.strictEqual(roundRes.data[idx + 1], 255, `Outer corner (${cx},${cy}) G must be clean 255 white`);
+        assert.strictEqual(roundRes.data[idx + 2], 255, `Outer corner (${cx},${cy}) B must be clean 255 white`);
+    }
+    // Verify smooth sub-pixel anti-aliased transition pixel along the 45° corner arc (18 - 18*cos45 ≈ 5.27 -> pixel (5, 5))
+    const arcIdx = (5 * W + 5) * 4;
+    assert.ok(
+        roundRes.data[arcIdx] > 208 && roundRes.data[arcIdx] < 255,
+        `45° rounded arc pixel (5,5) must have smooth sub-pixel anti-aliased blend (209..254), got ${roundRes.data[arcIdx]}`
+    );
+});
+
+// TEST 40: v5.2 CCCD Vertical (Xếp hàng dọc) vs Horizontal (Xếp hàng ngang) Print & Export Arrangement
+registerTest('T40: Kiểm định Tùy Chọn Xếp Hàng Dọc (Trên • Dưới) & Xếp Hàng Ngang (Trái • Phải) CCCD Khi In 1:1 & Xuất File', () => {
+    const html = fs.readFileSync(path.join(ROOT, 'public/index.html'), 'utf8');
+    const css = fs.readFileSync(path.join(ROOT, 'public/css/liquidglass.css'), 'utf8');
+    const appJs = fs.readFileSync(path.join(ROOT, 'public/js/app.js'), 'utf8');
+
+    for (const id of ['btnQuickArrangeVert', 'btnQuickArrangeHoriz', 'btnArrangeVertical', 'btnArrangeHorizontal']) {
+        assert.ok(html.includes(`id="${id}"`), `index.html missing CCCD arrangement button #${id}`);
+    }
+    assert.ok(css.includes('.dual-arrange-bar') && !/#000000\b|#000\b/i.test(css), 'liquidglass.css must style .dual-arrange-bar with 0% #000000');
+    assert.ok(
+        appJs.includes('function setDualCardArrangement(') &&
+        appJs.includes("dualArrange: 'vertical'") &&
+        appJs.includes("if (layout.arrange !== 'horizontal')"),
+        'app.js must implement setDualCardArrangement and respect layout.arrange in A4 preview, PDF, Print, and JPG export'
+    );
+});
+
 (async function runAll() {
     console.log('====================================================================');
-    console.log('  SCANNERRIN v5.1.0 — MOBILE APP & AI STUDIO SELF-TEST (--selftest)');
+    console.log('  SCANNERRIN v5.2.0 — MOBILE APP & AI STUDIO SELF-TEST (--selftest)');
     console.log('====================================================================');
 
     let passed = 0;
