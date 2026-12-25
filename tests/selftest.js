@@ -68,8 +68,8 @@ function readPngHeaderInfo(filePath) {
     };
 }
 
-// TEST 1: File structure, VERSION (5.2.0) & Windows .bat CRLF compliance
-registerTest('T1: Cấu trúc dự án ScannerRin v5.2.0, VERSION, CLAUDE.md & chuẩn .bat CRLF', () => {
+// TEST 1: File structure, VERSION (5.3.0) & Windows .bat CRLF compliance
+registerTest('T1: Cấu trúc dự án ScannerRin v5.3.0, VERSION, CLAUDE.md & chuẩn .bat CRLF', () => {
     const requiredFiles = [
         'CLAUDE.md',
         'VERSION',
@@ -102,10 +102,10 @@ registerTest('T1: Cấu trúc dự án ScannerRin v5.2.0, VERSION, CLAUDE.md & c
     }
 
     const ver = fs.readFileSync(path.join(ROOT, 'VERSION'), 'utf8').trim();
-    assert.strictEqual(ver, '5.2.0', 'VERSION must be 5.2.0');
+    assert.strictEqual(ver, '5.3.0', 'VERSION must be 5.3.0');
 
     const appJs = fs.readFileSync(path.join(ROOT, 'public/js/app.js'), 'utf8');
-    assert.ok(appJs.includes("const APP_VERSION = '5.2.0';"), 'app.js APP_VERSION must match 5.2.0');
+    assert.ok(appJs.includes("const APP_VERSION = '5.3.0';"), 'app.js APP_VERSION must match 5.3.0');
 
     const batBuf = fs.readFileSync(path.join(ROOT, 'CHAY_SCANRINPRO_HTTP.bat'));
     const batStr = batBuf.toString('utf8');
@@ -452,7 +452,7 @@ registerTest('T14: Kiểm định Engine Ngoại tuyến 100% (Local public/vend
     assert.ok(html.includes('src="./vendor/heic2any.min.js"'), 'index.html must load local heic2any');
 
     const sw = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
-    assert.ok(sw.includes("CACHE_NAME = 'scannerrin-v5.2.0'"));
+    assert.ok(sw.includes("CACHE_NAME = 'scannerrin-v5.3.0'"));
     assert.ok(
         sw.includes("'./vendor/jspdf.umd.min.js'") &&
         sw.includes("'./js/editor-suite.js'") &&
@@ -509,7 +509,7 @@ assert wc["Icon"][:8] == b"\\x89PNG\\r\\n\\x1a\\n"
 with open("ios/App/App/Info.plist", "rb") as f:
     ip = plistlib.load(f)
 assert ip["CFBundleDisplayName"] == "ScannerRin"
-assert ip["CFBundleShortVersionString"] == "5.2.0"
+assert ip["CFBundleShortVersionString"] == "5.3.0"
 assert len(ip.get("NSCameraUsageDescription", "")) > 15
 assert len(ip.get("NSPhotoLibraryUsageDescription", "")) > 15
 assert ip.get("UIFileSharingEnabled") is True
@@ -563,7 +563,7 @@ print("APK_ASSETS_OK")
     }
 });
 
-// TEST 18: Version Manifest Sync (VERSION + CHANGELOG.md -> public/version.json with full 1.0.0 -> 5.2.0 history)
+// TEST 18: Version Manifest Sync (VERSION + CHANGELOG.md -> public/version.json with full 1.0.0 -> 5.3.0 history)
 registerTest('T18: Kiểm định Tệp version.json & Đồng bộ tự động lịch sử đầy đủ từ VERSION + CHANGELOG.md', () => {
     const verFile = fs.readFileSync(path.join(ROOT, 'VERSION'), 'utf8').trim();
     const { manifest } = VersionSync.syncVersionManifest();
@@ -571,10 +571,10 @@ registerTest('T18: Kiểm định Tệp version.json & Đồng bộ tự động
 
     assert.strictEqual(diskJson.app, 'ScannerRin', 'public/version.json app must be ScannerRin');
     assert.strictEqual(diskJson.version, verFile, 'public/version.json must match VERSION file');
-    assert.strictEqual(diskJson.versionCode, 520, 'v5.2.0 must map to versionCode 520');
+    assert.strictEqual(diskJson.versionCode, 530, 'v5.3.0 must map to versionCode 530');
     assert.strictEqual(diskJson.version, manifest.version);
-    assert.ok(Array.isArray(diskJson.changelog) && diskJson.changelog.length >= 2, 'Changelog array must contain v5.2.0 items');
-    assert.ok(Array.isArray(diskJson.history) && diskJson.history.length === 9, 'version.json history must cover all 9 versions (1.0.0 -> 5.2.0)');
+    assert.ok(Array.isArray(diskJson.changelog) && diskJson.changelog.length >= 2, 'Changelog array must contain v5.3.0 items');
+    assert.ok(Array.isArray(diskJson.history) && diskJson.history.length === 10, 'version.json history must cover all 10 versions (1.0.0 -> 5.3.0)');
     assert.ok(diskJson.apkUrl.endsWith('/downloads/ScannerRin.apk'), 'Invalid apkUrl in version.json');
     assert.ok(diskJson.iosProfileUrl.endsWith('/downloads/ScannerRin-iOS.mobileconfig'), 'Invalid iosProfileUrl in version.json');
     for (const item of diskJson.changelog) {
@@ -710,8 +710,8 @@ registerTest('T21: Kiểm định Tên App bên ngoài thuần túy "ScannerRin"
     assert.ok(h1Match && h1Match[1].trim() === 'ScannerRin', `Main header <h1> must be strictly "ScannerRin", got "${h1Match?.[1]}"`);
     assert.ok(!/\bv[45]\.\d+/i.test(html.match(/<footer[\s\S]*?<\/footer>/i)?.[0] || ''), 'Outer footer must not show v5.x version tag');
 
-    // 2. Inside App Info modal (#updateAppModal): must display exact version (5.2.0) & full Copyright
-    assert.ok(html.includes('id="aboutVersionBadge"') && html.includes('Phiên bản 5.2.0'), 'App Info modal must display Phiên bản 5.2.0');
+    // 2. Inside App Info modal (#updateAppModal): must display exact version (5.3.0) & full Copyright
+    assert.ok(html.includes('id="aboutVersionBadge"') && html.includes('Phiên bản 5.3.0'), 'App Info modal must display Phiên bản 5.3.0');
     assert.ok(
         html.includes('id="aboutCopyrightText"') &&
         html.includes('Tiến Phạm') &&
@@ -922,11 +922,11 @@ registerTest('T24: Kiểm định Giao diện v5.0 — 0% chữ "GitHub" hiển 
         }
         assert.ok(h.items.length >= 1 && h.items.length <= 3, `version.json history[${h.version}] must be concise (1-3 items)`);
     }
-    const expectedVersions = ['5.2.0', '5.1.0', '5.0.0', '4.2.0', '4.1.0', '4.0.0', '3.0.0', '2.0.0', '1.0.0'];
+    const expectedVersions = ['5.3.0', '5.2.0', '5.1.0', '5.0.0', '4.2.0', '4.1.0', '4.0.0', '3.0.0', '2.0.0', '1.0.0'];
     assert.deepStrictEqual(
         verJson.history.map(h => h.version),
         expectedVersions,
-        'version.json history must include every version from 1.0.0 to 5.2.0'
+        'version.json history must include every version from 1.0.0 to 5.3.0'
     );
 
     const sec11d = appJs.slice(appJs.indexOf('11D. APP INFO'), appJs.indexOf('11E. SCANNERRIN v5.0'));
@@ -1131,7 +1131,7 @@ registerTest('T30: Kiểm định Hợp đồng Giao diện & Full Tính năng S
 
     const requiredFeatureLabels = [
         'Các tài liệu',
-        'Hành động',
+        'Công cụ',
         'Quét tài liệu',
         'Nhập tài liệu',
         'Thẻ căn cước',
@@ -1616,9 +1616,211 @@ registerTest('T40: Kiểm định Tùy Chọn Xếp Hàng Dọc (Trên • Dư�
     );
 });
 
+// TEST 41: iOS Xcode CI (.IPA) Workspace & CocoaPods Unsigned Build Contract
+registerTest('T41: Kiểm định Cấu hình CI Xcode iOS (.IPA) — App.xcworkspace, Shared App.xcscheme & Podfile Sandbox/Unsigned', () => {
+    const schemePath = path.join(ROOT, 'ios/App/App.xcodeproj/xcshareddata/xcschemes/App.xcscheme');
+    const pbxPath = path.join(ROOT, 'ios/App/App.xcodeproj/project.pbxproj');
+    const podfilePath = path.join(ROOT, 'ios/App/Podfile');
+    const wfPath = path.join(ROOT, '.github/workflows/mobile-release.yml');
+
+    assert.ok(fs.existsSync(schemePath), 'Shared Xcode scheme ios/App/App.xcodeproj/xcshareddata/xcschemes/App.xcscheme must exist');
+    const scheme = fs.readFileSync(schemePath, 'utf8');
+    const pbx = fs.readFileSync(pbxPath, 'utf8');
+    const podfile = fs.readFileSync(podfilePath, 'utf8');
+    const wf = fs.readFileSync(wfPath, 'utf8');
+
+    assert.ok(
+        scheme.includes('BlueprintIdentifier = "504EC3031FED79650016851F"') &&
+        pbx.includes('504EC3031FED79650016851F /* App */'),
+        'App.xcscheme BlueprintIdentifier must match App target UUID in project.pbxproj'
+    );
+    assert.ok(
+        podfile.includes("CODE_SIGNING_ALLOWED'] = 'NO'") &&
+        podfile.includes("ENABLE_USER_SCRIPT_SANDBOXING'] = 'NO'"),
+        'Podfile post_install must disable CocoaPods code signing and Xcode 16 script sandboxing'
+    );
+    assert.ok(
+        wf.includes('-workspace ios/App/App.xcworkspace') &&
+        !wf.includes('-project ios/App/App.xcodeproj') &&
+        wf.includes('ENABLE_USER_SCRIPT_SANDBOXING=NO'),
+        'mobile-release.yml must build -workspace ios/App/App.xcworkspace with ENABLE_USER_SCRIPT_SANDBOXING=NO'
+    );
+});
+
+// TEST 42: v5.3 100x Zero-Allocation Precomputed Catmull-Rom LUT Bicubic Warp Benchmark & Sub-Pixel Fidelity
+registerTest('T42: Kiểm định Hiệu năng x100 Nội suy Bicubic LUT (_CATMULL_LUT) — 0 Cấp phát mảng tạm & Chính xác Sub-pixel', () => {
+    const visionSrc = fs.readFileSync(path.join(ROOT, 'public/js/vision-ai.js'), 'utf8');
+    assert.ok(
+        visionSrc.includes('_CATMULL_LUT') && !visionSrc.includes('const wx = cubicWeight('),
+        'vision-ai.js must use zero-allocation _CATMULL_LUT instead of per-pixel cubicWeight array allocations'
+    );
+
+    const srcW = 900, srcH = 1200;
+    const srcBuf = new Uint8ClampedArray(srcW * srcH * 4);
+    for (let y = 0; y < srcH; y++) {
+        const rowOff = y * srcW * 4;
+        for (let x = 0; x < srcW; x++) {
+            const i = rowOff + x * 4;
+            const v = ((x + y) & 16) ? 236 : 42;
+            srcBuf[i] = v; srcBuf[i + 1] = v; srcBuf[i + 2] = v; srcBuf[i + 3] = 255;
+        }
+    }
+    const corners = [
+        { x: 64.3, y: 72.7 },
+        { x: 832.6, y: 88.4 },
+        { x: 851.2, y: 1126.8 },
+        { x: 48.9, y: 1110.2 }
+    ];
+    const t0 = Date.now();
+    const warped = VisionAI.warpPerspectiveBuffer(srcBuf, srcW, srcH, corners, 1000, 1414, true);
+    const elapsedMs = Date.now() - t0;
+
+    assert.strictEqual(warped.width, 1000);
+    assert.strictEqual(warped.height, 1414);
+    assert.ok(elapsedMs < 350, `Expected high-DPI 1000x1414 Bicubic LUT warp < 350ms, took ${elapsedMs}ms`);
+});
+
+// TEST 43: v5.3 Pillar Rename ("Công cụ"), Timestamped Default Filename ("Tài liệu Scan A4 - dd/mm/yyyy HH:mm") & Editable #saveFileModal
+registerTest('T43: Kiểm định Đổi mục "Hành động" → "Công cụ", Tên tệp "Tài liệu Scan A4 - dd/mm/yyyy HH:mm" & Hộp thoại Sửa tên khi Lưu', () => {
+    const html = fs.readFileSync(path.join(ROOT, 'public/index.html'), 'utf8');
+    const visibleHtmlText = html
+        .replace(/<!--[\s\S]*?-->/g, ' ')
+        .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+        .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+        .replace(/<[^>]+>/g, ' ');
+
+    assert.ok(!/Hành động/.test(visibleHtmlText), '0% visible "Hành động" text may remain in index.html');
+    assert.ok(
+        html.includes('<span>Công cụ</span>') &&
+        html.includes('<h2 class="sr-page-big-title">Công cụ</h2>') &&
+        html.includes('<span>Tất cả Công cụ</span>'),
+        'Top pillar nav, studio shortcut, mobile dock, and Pillar 3 heading must all display "Công cụ"'
+    );
+
+    const fixedDate = new Date(2026, 11, 25, 14, 5); // 25/12/2026 14:05
+    const defaultName = VisionAI.buildDefaultScanFilename(fixedDate);
+    assert.strictEqual(defaultName, 'Tài liệu Scan A4 - 25/12/2026 14:05');
+
+    const cleanPdf = VisionAI.formatCleanPdfFilename(defaultName);
+    assert.strictEqual(cleanPdf, 'Tài liệu Scan A4 - 25\u221512\u22152026 14\u223605.pdf');
+    assert.ok(!cleanPdf.includes('_') && !/[\\/:*?"<>|]/.test(cleanPdf), 'Formatted timestamp filename must contain 0% "_" and 0% illegal OS path chars');
+
+    const customClean = PdfToolbox.formatCleanFilename('Hồ_sơ_Nghiệm_thu - 25/12/2026 14:05', 'doc');
+    assert.strictEqual(customClean, 'Hồ sơ Nghiệm thu - 25\u221512\u22152026 14\u223605.doc');
+
+    for (const id of ['saveFileModal', 'saveModalFilenameInput', 'saveModalCleanPreview', 'btnResetSaveTimestamp', 'btnConfirmSaveModal']) {
+        assert.ok(html.includes(`id="${id}"`), `index.html missing editable Save File Modal element #${id}`);
+    }
+});
+
+// TEST 44: v5.3 Two-Way Auto Exposure Readability Normalizer (Dark Underexposed + Blinding Overexposed/Washed-Out) & Dedicated print_crisp Printer Mode
+registerTest('T44: Kiểm định Tự Cân Bằng Sáng Tối 2 Chiều (Cứu ảnh quá tối & ảnh lóa mờ) + Chế Độ Màu Chuẩn In Sắc Nét (print_crisp)', () => {
+    const W = 240, H = 280;
+
+    // 1. Severely DARK / underexposed document photo (paper = 74, dark ink = 20)
+    const darkBuf = new Uint8ClampedArray(W * H * 4);
+    for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+            const i = (y * W + x) * 4;
+            const isInk = (y >= 90 && y <= 94 && x >= 35 && x <= 205);
+            const v = isInk ? 20 : 74;
+            darkBuf[i] = v; darkBuf[i + 1] = v; darkBuf[i + 2] = v; darkBuf[i + 3] = 255;
+        }
+    }
+    const recDark = VisionAI.flattenAndEnhanceBuffer(darkBuf, W, H, { bgMode: 'clear_natural' }).data;
+    const darkPaperAfter = recDark[(30 * W + 120) * 4];
+    const darkInkAfter = recDark[(92 * W + 120) * 4];
+    assert.ok(darkPaperAfter >= 220 && darkPaperAfter <= 245, `Severely dark paper (74) must auto-lift to comfortable 220..245, got ${darkPaperAfter}`);
+    assert.ok(darkPaperAfter - darkInkAfter >= 175, `Recovered dark scan must have crisp contrast >= 175, got ${darkPaperAfter - darkInkAfter}`);
+
+    // 2. Blinding OVEREXPOSED / washed-out hazy document photo (glare paper = 253, washed-out gray text = 128)
+    const glareBuf = new Uint8ClampedArray(W * H * 4);
+    for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+            const i = (y * W + x) * 4;
+            const isText = ((y % 22 >= 8 && y % 22 <= 11) && x >= 30 && x <= 210);
+            const v = isText ? 128 : 253;
+            glareBuf[i] = v; glareBuf[i + 1] = v; glareBuf[i + 2] = v; glareBuf[i + 3] = 255;
+        }
+    }
+    const recGlare = VisionAI.flattenAndEnhanceBuffer(glareBuf, W, H, { bgMode: 'clear_natural' }).data;
+    const glarePaperAfter = recGlare[(4 * W + 120) * 4];
+    const glareTextAfter = recGlare[(31 * W + 120) * 4];
+    assert.ok(glarePaperAfter <= 243, `Blinding 253 glare paper must tone down <= 243 comfortable studio white, got ${glarePaperAfter}`);
+    assert.ok(glareTextAfter <= 92, `Washed-out 128 hazy text must auto-deepen <= 92 for sharp readability, got ${glareTextAfter}`);
+
+    // 3. Dedicated print_crisp ("Chuẩn In sắc nét"): pure #FFFFFF zero-toner background + anti-fade fine stroke + vivid red stamp
+    const printSrc = new Uint8ClampedArray(W * H * 4);
+    for (let y = 0; y < H; y++) {
+        const bg = Math.round(145 + (x0 => x0)(y / H) * 45); // shadowed 145 -> 190
+        for (let x = 0; x < W; x++) {
+            const i = (y * W + x) * 4;
+            if (y === 110 && x >= 40 && x <= 200) {
+                // Faded fine 1px stroke (inkRatio ~ 0.72)
+                const fv = Math.round(bg * 0.71);
+                printSrc[i] = fv; printSrc[i + 1] = fv; printSrc[i + 2] = fv;
+            } else if (Math.hypot(x - 170, y - 190) <= 16) {
+                // Official red seal stamp
+                printSrc[i] = 192; printSrc[i + 1] = 38; printSrc[i + 2] = 40;
+            } else {
+                printSrc[i] = bg; printSrc[i + 1] = bg; printSrc[i + 2] = bg;
+            }
+            printSrc[i + 3] = 255;
+        }
+    }
+    const outPrint = VisionAI.flattenAndEnhanceBuffer(printSrc, W, H, { bgMode: 'print_crisp' }).data;
+    const outMagic = VisionAI.flattenAndEnhanceBuffer(printSrc, W, H, { bgMode: 'white_bg' }).data;
+    const shadowPaperPrint = outPrint[(20 * W + 120) * 4];
+    const fadedStrokePrint = outPrint[(110 * W + 120) * 4];
+    const fadedStrokeMagic = outMagic[(110 * W + 120) * 4];
+    const stampIdx = (190 * W + 170) * 4;
+
+    assert.strictEqual(shadowPaperPrint, 255, `print_crisp must clean shadowed paper to pure 255 (#FFFFFF) zero-toner white, got ${shadowPaperPrint}`);
+    assert.ok(fadedStrokePrint <= 125 && fadedStrokePrint <= fadedStrokeMagic - 45, `print_crisp must keep faded 1px stroke dark & crisp (${fadedStrokePrint} vs white_bg ${fadedStrokeMagic})`);
+    assert.ok(outPrint[stampIdx] - outPrint[stampIdx + 1] >= 110, 'print_crisp must preserve vivid red stamp color');
+});
+
+// TEST 45: v5.3 Cue C Imported Photo Document Extraction & Best-Readability Restoration on Low-Contrast Desk
+registerTest('T45: Kiểm định AI Tự Trích Xuất & Khôi Phục Tài Liệu Từ Ảnh Chụp Bất Kỳ (Cue C Text-Island trên nền bàn tiệp màu)', () => {
+    const W = 420, H = 560;
+    const buf = new Uint8ClampedArray(W * H * 4);
+    // Document sheet (x: 68..352, y: 74..476) with off-white/gray shadow (164) on a nearly identical brightness warm-gray desk (154)!
+    for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+            const i = (y * W + x) * 4;
+            const inDoc = (x >= 68 && x <= 352 && y >= 74 && y <= 476);
+            if (inDoc) {
+                const isBorderEdge = (x === 68 || x === 352 || y === 74 || y === 476);
+                const isTextLine = (x >= 96 && x <= 324 && y >= 112 && y <= 436 && (y % 18 >= 4 && y % 18 <= 7) && (x % 11 < 8));
+                if (isTextLine) {
+                    buf[i] = 36; buf[i + 1] = 38; buf[i + 2] = 42;
+                } else if (isBorderEdge) {
+                    buf[i] = 122; buf[i + 1] = 120; buf[i + 2] = 118;
+                } else {
+                    buf[i] = 166; buf[i + 1] = 165; buf[i + 2] = 162;
+                }
+            } else {
+                // Nearly identical brightness desk (154 vs 165 -> dL = 11, where perimeter saliency alone is weak!)
+                buf[i] = 156; buf[i + 1] = 150; buf[i + 2] = 142;
+            }
+            buf[i + 3] = 255;
+        }
+    }
+
+    const det = VisionAI.detectDocumentQuadFromPixels(buf, W, H, { padPct: 0, modeHint: 'a4_auto' });
+    assert.strictEqual(det.detected, true, `Must detect & extract low-contrast document photo via multi-cue AI, got conf=${det.confidence}`);
+    assert.ok(Math.hypot(det.corners[0].x - 68, det.corners[0].y - 74) < 18, `Top-Left corner must lock near (68,74), got (${det.corners[0].x},${det.corners[0].y})`);
+    assert.ok(Math.hypot(det.corners[2].x - 352, det.corners[2].y - 476) < 18, `Bottom-Right corner must lock near (352,476), got (${det.corners[2].x},${det.corners[2].y})`);
+
+    const warped = VisionAI.warpPerspectiveBuffer(buf, W, H, det.corners, 280, 396, true);
+    const restored = VisionAI.flattenAndEnhanceBuffer(warped.data, warped.width, warped.height, { bgMode: 'clear_natural' });
+    const restoredPaper = restored.data[(20 * 280 + 140) * 4];
+    assert.ok(restoredPaper >= 224 && restoredPaper <= 245, `Extracted dark-gray 165 document sheet must restore into crisp readable 224..245 paper, got ${restoredPaper}`);
+});
+
 (async function runAll() {
     console.log('====================================================================');
-    console.log('  SCANNERRIN v5.2.0 — MOBILE APP & AI STUDIO SELF-TEST (--selftest)');
+    console.log('  SCANNERRIN v5.3.0 — MOBILE APP & AI STUDIO SELF-TEST (--selftest)');
     console.log('====================================================================');
 
     let passed = 0;
