@@ -1,4 +1,4 @@
-name: Build ScanRinPro iOS (.IPA) & Android (.APK) Mobile Apps
+name: Build ScannerRin iOS (.IPA) & Android (.APK) Mobile Apps
 
 on:
   workflow_dispatch:
@@ -26,7 +26,7 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           node scripts/sync_version_manifest.js
-          rm -f public/downloads/ScanRinPro.apk
+          rm -f public/downloads/*.apk
           npx cap sync android
       - name: Assemble Android Release APK
         working-directory: android
@@ -35,23 +35,23 @@ jobs:
           ./gradlew assembleRelease --no-daemon
       - name: Align & Sign Android APK (v1 + v2 + v3)
         run: |
-          KEYSTORE="/tmp/scanrinpro-ci.jks"
+          KEYSTORE="/tmp/scannerrin-ci.jks"
           keytool -genkeypair -v -keystore "$KEYSTORE" -alias scanrinpro \
             -keyalg RSA -keysize 2048 -validity 10000 \
             -storepass ScanRinPro2026 -keypass ScanRinPro2026 \
-            -dname "CN=ScanRinPro, OU=Mobile, O=RinPham, L=DongNai, ST=DongNai, C=VN"
+            -dname "CN=ScannerRin, OU=MobileStudio, O=RinPham, L=DongNai, ST=DongNai, C=VN"
           UNSIGNED=$(find android/app/build/outputs/apk/release -name "*-unsigned.apk" | head -n 1)
           BUILD_TOOLS=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
-          "$BUILD_TOOLS/zipalign" -v -p 4 "$UNSIGNED" /tmp/ScanRinPro-aligned.apk
+          "$BUILD_TOOLS/zipalign" -v -p 4 "$UNSIGNED" /tmp/ScannerRin-aligned.apk
           "$BUILD_TOOLS/apksigner" sign --ks "$KEYSTORE" --ks-key-alias scanrinpro \
             --ks-pass pass:ScanRinPro2026 --key-pass pass:ScanRinPro2026 \
             --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
-            --out ScanRinPro.apk /tmp/ScanRinPro-aligned.apk
-          "$BUILD_TOOLS/apksigner" verify --verbose ScanRinPro.apk
+            --out ScannerRin.apk /tmp/ScannerRin-aligned.apk
+          "$BUILD_TOOLS/apksigner" verify --verbose ScannerRin.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: ScanRinPro-Android-APK
-          path: ScanRinPro.apk
+          name: ScannerRin-Android-APK
+          path: ScannerRin.apk
 
   build-ios-ipa:
     name: Build iOS Xcode Bundle (.IPA)
@@ -61,27 +61,32 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Install Capacitor Dependencies & Sync iOS
+      - name: Install Capacitor Dependencies & Sync iOS CocoaPods Workspace
         run: |
           npm install --no-audit --no-fund
           node scripts/sync_version_manifest.js
-          rm -f public/downloads/ScanRinPro.apk
+          rm -f public/downloads/*.apk
           npx cap sync ios
-      - name: Build Unsigned iOS App Bundle with Xcode
+          xcodebuild -list -workspace ios/App/App.xcworkspace
+      - name: Build Unsigned iOS App Bundle with Xcode Workspace
         run: |
-          xcodebuild -project ios/App/App.xcodeproj \
+          xcodebuild -workspace ios/App/App.xcworkspace \
             -scheme App \
             -configuration Release \
             -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
             -derivedDataPath /tmp/ios_build \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO \
+            ENABLE_USER_SCRIPT_SANDBOXING=NO \
+            COMPILER_INDEX_STORE_ENABLE=NO \
             build
           mkdir -p /tmp/ipa_root/Payload
-          cp -R /tmp/ios_build/Build/Products/Release-iphoneos/App.app /tmp/ipa_root/Payload/ScanRinPro.app
-          (cd /tmp/ipa_root && zip -qry "$GITHUB_WORKSPACE/ScanRinPro-iOS-unsigned.ipa" Payload)
+          cp -R /tmp/ios_build/Build/Products/Release-iphoneos/App.app /tmp/ipa_root/Payload/ScannerRin.app
+          (cd /tmp/ipa_root && zip -qry "$GITHUB_WORKSPACE/ScannerRin-iOS-unsigned.ipa" Payload)
+          ls -lh "$GITHUB_WORKSPACE/ScannerRin-iOS-unsigned.ipa"
       - uses: actions/upload-artifact@v4
         with:
-          name: ScanRinPro-iOS-Unsigned-IPA
-          path: ScanRinPro-iOS-unsigned.ipa
+          name: ScannerRin-iOS-Unsigned-IPA
+          path: ScannerRin-iOS-unsigned.ipa
